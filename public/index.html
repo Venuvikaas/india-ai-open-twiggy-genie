@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f7ef">
   <title>Genie by Twiggy</title>
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" type="module"></script>
 </head>
@@ -16,6 +17,10 @@
       <span class="top-separator" aria-hidden="true"></span>
       <span class="product">Genie</span>
       <div class="top-actions">
+        <button id="theme-toggle" class="quiet-button theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" hidden>
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark mode</span>
+        </button>
         <button id="orders-button" class="quiet-button" type="button" aria-haspopup="dialog" aria-controls="orders-dialog">Orders</button>
         <button id="account-button" class="account-button" type="button">Sign in <span aria-hidden="true">↗</span></button>
       </div>
