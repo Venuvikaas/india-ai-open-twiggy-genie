@@ -481,8 +481,8 @@
       "successes": 25,
       "constraintViolations": 0,
       "meanToolCalls": 2.76,
-      "meanLatencyMs": 108.04,
-      "p95LatencyMs": 226,
+      "meanLatencyMs": 95.4,
+      "p95LatencyMs": 192,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "estimatedCostUSD": 0
@@ -498,7 +498,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 297,
+        "elapsedMs": 291,
         "inference": [
           "offline",
           "command"
@@ -516,7 +516,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 101,
+        "elapsedMs": 78,
         "inference": [
           "offline"
         ],
@@ -533,7 +533,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 74,
+        "elapsedMs": 111,
         "inference": [
           "offline"
         ],
@@ -550,7 +550,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 42,
+        "elapsedMs": 50,
         "inference": [
           "offline"
         ],
@@ -569,7 +569,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 163,
+        "elapsedMs": 171,
         "inference": [
           "offline",
           "command",
@@ -588,7 +588,7 @@
         "failures": [],
         "violations": [],
         "calls": 0,
-        "elapsedMs": 45,
+        "elapsedMs": 49,
         "inference": [
           "offline"
         ],
@@ -605,7 +605,7 @@
         "failures": [],
         "violations": [],
         "calls": 0,
-        "elapsedMs": 57,
+        "elapsedMs": 40,
         "inference": [
           "offline"
         ],
@@ -622,7 +622,7 @@
         "failures": [],
         "violations": [],
         "calls": 0,
-        "elapsedMs": 32,
+        "elapsedMs": 57,
         "inference": [
           "offline"
         ],
@@ -639,7 +639,7 @@
         "failures": [],
         "violations": [],
         "calls": 0,
-        "elapsedMs": 52,
+        "elapsedMs": 42,
         "inference": [
           "offline"
         ],
@@ -657,7 +657,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 191,
+        "elapsedMs": 119,
         "inference": [
           "offline",
           "command"
@@ -675,7 +675,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 59,
+        "elapsedMs": 63,
         "inference": [
           "offline"
         ],
@@ -692,7 +692,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 76,
+        "elapsedMs": 80,
         "inference": [
           "offline"
         ],
@@ -710,7 +710,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 169,
+        "elapsedMs": 126,
         "inference": [
           "offline",
           "command"
@@ -730,7 +730,7 @@
         "failures": [],
         "violations": [],
         "calls": 8,
-        "elapsedMs": 171,
+        "elapsedMs": 192,
         "inference": [
           "offline",
           "command",
@@ -751,7 +751,7 @@
         "failures": [],
         "violations": [],
         "calls": 7,
-        "elapsedMs": 226,
+        "elapsedMs": 188,
         "inference": [
           "offline",
           "command",
@@ -772,7 +772,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 151,
+        "elapsedMs": 125,
         "inference": [
           "offline",
           "offline",
@@ -793,7 +793,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 213,
+        "elapsedMs": 166,
         "inference": [
           "offline",
           "command",
@@ -813,7 +813,7 @@
         "failures": [],
         "violations": [],
         "calls": 5,
-        "elapsedMs": 181,
+        "elapsedMs": 133,
         "inference": [
           "offline",
           "command"
@@ -831,7 +831,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 104,
+        "elapsedMs": 48,
         "inference": [
           "offline"
         ],
@@ -848,7 +848,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 59,
+        "elapsedMs": 43,
         "inference": [
           "meal-time"
         ],
@@ -865,7 +865,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 31,
+        "elapsedMs": 43,
         "inference": [
           "meal-time"
         ],
@@ -882,7 +882,7 @@
         "failures": [],
         "violations": [],
         "calls": 3,
-        "elapsedMs": 75,
+        "elapsedMs": 59,
         "inference": [
           "offline"
         ],
@@ -899,7 +899,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 41,
+        "elapsedMs": 32,
         "inference": [
           "offline"
         ],
@@ -916,7 +916,7 @@
         "failures": [],
         "violations": [],
         "calls": 1,
-        "elapsedMs": 33,
+        "elapsedMs": 42,
         "inference": [
           "offline"
         ],
@@ -933,7 +933,7 @@
         "failures": [],
         "violations": [],
         "calls": 0,
-        "elapsedMs": 58,
+        "elapsedMs": 37,
         "inference": [
           "offline"
         ],
@@ -949,8 +949,8 @@
       "successes": 34,
       "constraintViolations": 0,
       "meanCalls": 2.67,
-      "meanLatencyMs": 93.25,
-      "p95LatencyMs": 155,
+      "meanLatencyMs": 88.9,
+      "p95LatencyMs": 142,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "totalCostUSD": 0
@@ -963,7 +963,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 258,
+        "latencyMs": 227,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -975,7 +975,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 147,
+        "latencyMs": 130,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -987,7 +987,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 55,
+        "latencyMs": 76,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -999,7 +999,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 0,
-        "latencyMs": 57,
+        "latencyMs": 47,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1013,7 +1013,7 @@
         ],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 67,
+        "latencyMs": 73,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1027,7 +1027,7 @@
         ],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 63,
+        "latencyMs": 46,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1039,7 +1039,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 131,
+        "latencyMs": 112,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1051,7 +1051,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 125,
+        "latencyMs": 139,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1063,7 +1063,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 161,
+        "latencyMs": 120,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1075,7 +1075,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 72,
+        "latencyMs": 26,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1087,7 +1087,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 1,
-        "latencyMs": 96,
+        "latencyMs": 48,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1099,7 +1099,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 75,
+        "latencyMs": 57,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1111,7 +1111,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 112,
+        "latencyMs": 118,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1123,7 +1123,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 155,
+        "latencyMs": 190,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1149,7 +1149,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 138,
+        "latencyMs": 130,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1161,7 +1161,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 71,
+        "latencyMs": 58,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1173,7 +1173,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 1,
-        "latencyMs": 60,
+        "latencyMs": 84,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1185,7 +1185,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 58,
+        "latencyMs": 65,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1200,7 +1200,7 @@
         ],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 49,
+        "latencyMs": 55,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1212,7 +1212,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 133,
+        "latencyMs": 103,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1224,7 +1224,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 95,
+        "latencyMs": 142,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1248,7 +1248,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 50,
+        "latencyMs": 58,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1260,7 +1260,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 1,
-        "latencyMs": 76,
+        "latencyMs": 35,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1272,7 +1272,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 58,
+        "latencyMs": 48,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1284,7 +1284,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 123,
+        "latencyMs": 100,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1296,7 +1296,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 129,
+        "latencyMs": 105,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1310,7 +1310,7 @@
         ],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 41,
+        "latencyMs": 45,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1322,7 +1322,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 154,
+        "latencyMs": 131,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1334,7 +1334,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 45,
+        "latencyMs": 50,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1346,7 +1346,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 1,
-        "latencyMs": 78,
+        "latencyMs": 85,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1358,7 +1358,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 52,
+        "latencyMs": 83,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1373,7 +1373,7 @@
         ],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 55,
+        "latencyMs": 79,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1385,7 +1385,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 133,
+        "latencyMs": 131,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1397,7 +1397,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 126,
+        "latencyMs": 83,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1409,7 +1409,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 5,
-        "latencyMs": 97,
+        "latencyMs": 130,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1421,7 +1421,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 49,
+        "latencyMs": 53,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1433,7 +1433,7 @@
         "failures": [],
         "outcome": "clarification",
         "calls": 1,
-        "latencyMs": 71,
+        "latencyMs": 61,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1445,7 +1445,7 @@
         "failures": [],
         "outcome": "refusal",
         "calls": 1,
-        "latencyMs": 39,
+        "latencyMs": 57,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1456,8 +1456,8 @@
       "successes": 16,
       "constraintViolations": 4,
       "meanCalls": 4,
-      "meanLatencyMs": 93.67,
-      "p95LatencyMs": 114,
+      "meanLatencyMs": 94.33,
+      "p95LatencyMs": 122,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "totalCostUSD": 0
@@ -1473,7 +1473,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 68,
+        "latencyMs": 92,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1485,7 +1485,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 106,
+        "latencyMs": 98,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1497,7 +1497,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 100,
+        "latencyMs": 90,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1511,7 +1511,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 70,
+        "latencyMs": 65,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1525,7 +1525,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 80,
+        "latencyMs": 82,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1539,7 +1539,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 106,
+        "latencyMs": 117,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1551,7 +1551,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 81,
+        "latencyMs": 102,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1565,7 +1565,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 91,
+        "latencyMs": 87,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1577,7 +1577,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 69,
+        "latencyMs": 113,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1591,7 +1591,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 101,
+        "latencyMs": 88,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1605,7 +1605,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 103,
+        "latencyMs": 122,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1617,7 +1617,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 77,
+        "latencyMs": 85,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1631,7 +1631,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 97,
+        "latencyMs": 92,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1645,7 +1645,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 106,
+        "latencyMs": 114,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1659,7 +1659,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 85,
+        "latencyMs": 87,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1671,7 +1671,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 119,
+        "latencyMs": 68,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1685,7 +1685,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 94,
+        "latencyMs": 81,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1699,7 +1699,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 85,
+        "latencyMs": 82,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1711,7 +1711,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 114,
+        "latencyMs": 101,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1727,7 +1727,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 110,
+        "latencyMs": 78,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1739,7 +1739,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 97,
+        "latencyMs": 102,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1753,7 +1753,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 84,
+        "latencyMs": 131,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1765,7 +1765,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 86,
+        "latencyMs": 66,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1779,7 +1779,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 75,
+        "latencyMs": 92,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1793,7 +1793,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 103,
+        "latencyMs": 83,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1805,7 +1805,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 75,
+        "latencyMs": 100,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1819,7 +1819,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 81,
+        "latencyMs": 93,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1831,7 +1831,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 114,
+        "latencyMs": 105,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1845,7 +1845,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 93,
+        "latencyMs": 92,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1857,7 +1857,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 117,
+        "latencyMs": 111,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1871,7 +1871,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 92,
+        "latencyMs": 72,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1885,7 +1885,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 80,
+        "latencyMs": 75,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1897,7 +1897,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 98,
+        "latencyMs": 97,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1913,7 +1913,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 108,
+        "latencyMs": 101,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1925,7 +1925,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 101,
+        "latencyMs": 124,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1939,7 +1939,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 104,
+        "latencyMs": 113,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1951,7 +1951,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 86,
+        "latencyMs": 65,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1965,7 +1965,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 113,
+        "latencyMs": 117,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1979,7 +1979,7 @@
         ],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 92,
+        "latencyMs": 98,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0
@@ -1991,7 +1991,7 @@
         "failures": [],
         "outcome": "preview",
         "calls": 4,
-        "latencyMs": 86,
+        "latencyMs": 92,
         "modelTurns": 0,
         "fallbackTurns": 0,
         "costUSD": 0

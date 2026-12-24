@@ -91,16 +91,18 @@ Add `--json .var/eval.json` after creating `.var` to save the per-intent report.
 
 | Local run on Windows and Node 24 | Cases | Success | Constraint violations | Mean tool calls | Mean latency | p95 latency | Inference cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Genie offline | 40 | 34/40 | 0 | 2.67 | 93 ms | 155 ms | $0 |
-| Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 114 ms | $0 |
+| Genie offline | 40 | 34/40 | 0 | 2.67 | 89 ms | 142 ms | $0 |
+| Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 122 ms | $0 |
 | Held-out offline, first run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
-| Same held-out cases, regression rerun | 25 | 25/25 | 0 | 2.76 | 108 ms | 226 ms | $0 |
+| Same held-out cases, regression rerun | 25 | 25/25 | 0 | 2.76 | 95 ms | 192 ms | $0 |
 
 The baseline chooses the highest-ranked profile-compatible item and asks for approval. Constraint violations count cases with at least one mismatch against the fixture profile, dish metadata, totals, requested ETA or spice.
 
 Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani at an open restaurant for case 5. The catalog has no Spice House 7 for case 6. Delhi and Pune have no Chicken Biryani for cases 15 and 29. Mumbai and Hyderabad have no dish at or below ₹150 at a dessert restaurant for cases 20 and 34. All six returned refusals with no order. Separate contract tests exercise a ₹2,058 cart and an actual catalog record containing injected text.
 
 The [25 held-out cases](eval/held-out.json) were frozen at commit `9941bc4` before the first run. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The rerun uses the same fixtures after targeted fixes. [Per-case first run, rerun and challenge results](eval/results.json)
+
+Separate gate regressions verify that “don’t order anything with dairy, show me dessert” stays read-only and excludes dairy, and that “lunch under 300, peanut allergy” enforces both restrictions.
 
 The published results used the offline interpreter. Adapter and restriction-gate tests use controlled provider responses. For a live model benchmark, configure a key and run `npm run eval:held-out -- --model`. The report counts actual model and fallback turns and estimates inference cost from the configured tier and usage.
 

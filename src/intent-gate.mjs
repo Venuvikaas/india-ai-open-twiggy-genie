@@ -1,5 +1,6 @@
 import { constraints as constraintsSchema, allergenKeys, allergenList, cities } from './schemas.mjs';
-import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest, unresolvedMenuChoice } from './intent.mjs';
+import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest,
+  orderWasNegated, unaccountedRestriction, unresolvedMenuChoice } from './intent.mjs';
 import { cuisineNames, normalize } from './commerce.mjs';
 
 const dietsByStrictness = ['jain', 'veg', 'eggetarian', 'nonveg'];
@@ -41,7 +42,8 @@ function validatedFields(proposal, message, constraints) {
     dish_query: trim(proposal.dish_query), restaurant_name: trim(proposal.restaurant_name),
     cuisine: cuisines.get(normalize(trim(proposal.cuisine))), city, constraints,
     sort: sorts.has(proposal.sort) ? proposal.sort : 'recommended',
-    quantity: literalQuantity(message) ?? proposal.quantity ?? 1, browse: proposal.browse === true,
+    quantity: literalQuantity(message) ?? proposal.quantity ?? 1,
+    browse: orderWasNegated(message) || proposal.browse === true,
     meal: proposal.meal,
   };
 }
@@ -71,6 +73,10 @@ export function gateIntent({ proposal, command, message, previous = {} }) {
   }
   const unknown = constraints.allergens?.find(allergen => !allergenKeys.includes(allergen));
   if (unknown) return refuse('The catalog cannot verify the ' + unknown + ' exclusion.');
+  if (unaccountedRestriction(lower)) return clarify('Which ingredient or preference should I exclude?');
+  if (orderWasNegated(lower) && ['quantity', 'swap', 'remove'].includes((command ?? proposal)?.action)) {
+    return clarify('Would you like to see options or keep your current cart?');
+  }
   if (!proposedConstraints.success || !constraintsSchema.safeParse(constraints).success ||
       (constraints.min_spice ?? 0) > (constraints.max_spice ?? 5)) {
     return clarify('Which budget, delivery time, and spice limits should I use?');

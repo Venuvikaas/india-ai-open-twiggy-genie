@@ -19,6 +19,25 @@ test('punctuation preserves the price ceiling and open alternatives require a ch
   assert.equal(plan.action, 'clarify');
 });
 
+test('the original restriction phrasings are enforced even when the model drops them', () => {
+  const browse = gateIntent({
+    message: 'Don’t order anything with dairy, show me dessert',
+    proposal: { action: 'search', cuisine: 'Desserts', browse: false },
+  });
+  assert.equal(browse.action, 'search');
+  assert.equal(browse.browse, true);
+  assert.deepEqual(browse.constraints.allergens, ['dairy']);
+  const allergy = gateIntent({
+    message: 'Lunch under 300, peanut allergy',
+    proposal: { action: 'search', cuisine: 'Healthy' },
+  });
+  assert.equal(allergy.constraints.max_total, 299);
+  assert.deepEqual(allergy.constraints.allergens, ['peanut']);
+  const unknown = gateIntent({ message: 'Order something but exclude my trigger',
+    proposal: { action: 'search', cuisine: 'Healthy' } });
+  assert.equal(unknown.action, 'clarify');
+});
+
 test('Gemini request is bounded, stateless, and validates provider output', async () => {
   const model = createGeminiInterpreter({
     key: 'test-provider-key',
