@@ -5,6 +5,7 @@ const nodes = Object.fromEntries([
   'dialog-title', 'auth-tabs', 'credentials', 'profile-fields', 'account-error',
   'account-submit', 'demo-button', 'logout-button', 'notice', 'orders-button',
   'order-panel', 'order-list', 'refresh-orders', 'new-chat', 'close-dialog',
+  'orders-dialog', 'orders-history', 'orders-status', 'close-orders', 'refresh-history', 'orders-sign-in',
 ].map(id => [id, byId(id)]));
 const defaultProfile = { city: 'Bengaluru', diet: 'veg', allergens: ['peanut'], budget: 500, address: '' };
 const dietLabels = { veg: 'Vegetarian', jain: 'Jain', eggetarian: 'Eggetarian', nonveg: 'Non-vegetarian' };
@@ -18,6 +19,8 @@ const statuses = { PLACED: 'Placed', ACCEPTED: 'Accepted', PREPARING: 'Preparing
 const rupees = value => '₹' + Number(value).toLocaleString('en-IN');
 let activeWatch;
 let noticeTimer;
+let historyLoading = false;
+let historyError = '';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -39,18 +42,19 @@ function showNotice(text) {
 }
 
 async function request(path, { method = 'GET', body, signal } = {}) {
+  const token = state.token;
   const response = await fetch(path, {
     method,
     headers: {
       ...(body && { 'Content-Type': 'application/json' }),
-      ...(state.token && { Authorization: 'Bearer ' + state.token }),
+      ...(token && { Authorization: 'Bearer ' + token }),
     },
     body: body ? JSON.stringify(body) : undefined,
     signal,
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
-    if (response.status === 401 && state.token) setSession(null);
+    if (response.status === 401 && token && token === state.token) setSession(null);
     throw new Error(data?.error?.message ?? 'Twiggy couldn’t complete the request.');
   }
   return response;
@@ -130,11 +134,10 @@ function addMessage(role, text) {
 }
 function scrollChat() { nodes.messages.scrollTop = nodes.messages.scrollHeight; }
 
-function renderOrders() {
-  nodes['order-list'].replaceChildren();
-  const orders = [...state.orders.values()].sort((a, b) => b.placed_at.localeCompare(a.placed_at));
+function renderOrderList(container, orders, emptyMessage) {
+  container.replaceChildren();
   if (!orders.length) {
-    nodes['order-list'].append(element('p', 'order-empty', 'You haven’t placed an order yet.'));
+    if (emptyMessage) container.append(element('p', 'order-empty', emptyMessage));
     return;
   }
   for (const order of orders) {
@@ -156,18 +159,41 @@ function renderOrders() {
     if (order.can_cancel) {
       card.append(button('Cancel order', 'text-button', async event => {
         event.currentTarget.disabled = true;
+        historyError = '';
         try {
           const result = await json('/api/orders/' + encodeURIComponent(order.order_id) + '/cancel', { method: 'POST' });
           rememberOrder(result.order);
           showNotice('Order cancelled.');
         } catch (error) {
-          showNotice(error.message);
+          if (nodes['orders-dialog'].open) {
+            historyError = error.message;
+            renderOrders();
+          } else {
+            showNotice(error.message);
+          }
           await refreshOrders().catch(() => {});
         }
       }));
     }
-    nodes['order-list'].append(card);
+    container.append(card);
   }
+}
+
+function renderOrders() {
+  const orders = [...state.orders.values()].sort((a, b) => b.placed_at.localeCompare(a.placed_at));
+  const emptyMessage = 'You haven’t placed an order yet.';
+  renderOrderList(nodes['order-list'], orders, emptyMessage);
+  if (!nodes['orders-dialog'].open) return;
+
+  nodes['orders-sign-in'].hidden = Boolean(state.token);
+  nodes['refresh-history'].hidden = !state.token;
+  nodes['refresh-history'].disabled = historyLoading;
+  const status = state.token ? historyError || (historyLoading ? 'Loading orders…' : '') : '';
+  nodes['orders-status'].textContent = status;
+  nodes['orders-status'].hidden = !status;
+  nodes['orders-status'].classList.toggle('error', Boolean(historyError));
+  renderOrderList(nodes['orders-history'], orders,
+    state.token ? (status ? '' : emptyMessage) : 'Sign in to see your order history.');
 }
 
 function rememberOrder(order, fromStream = false) {
@@ -199,12 +225,30 @@ function watchOrder(order) {
   void watch();
 }
 async function refreshOrders() {
-  if (!state.token) return;
+  const token = state.token;
+  if (!token) return;
   const { orders } = await json('/api/orders');
+  if (token !== state.token) return;
   state.orders = new Map(orders.map(order => [order.order_id, order]));
   renderOrders();
   if (orders.length) nodes['order-panel'].hidden = false;
   watchOrder(orders.find(order => !['DELIVERED', 'CANCELLED'].includes(order.status)));
+}
+
+async function refreshOrderHistory() {
+  const token = state.token;
+  if (!token || historyLoading) return;
+  historyError = '';
+  historyLoading = true;
+  renderOrders();
+  try {
+    await refreshOrders();
+  } catch (error) {
+    if (token === state.token) historyError = error.message;
+  } finally {
+    historyLoading = false;
+    renderOrders();
+  }
 }
 
 function setSession(token, { demo = false, profile = null } = {}) {
@@ -214,6 +258,7 @@ function setSession(token, { demo = false, profile = null } = {}) {
   state.demo = demo;
   state.profile = profile;
   state.orders.clear();
+  historyError = '';
   if (token) {
     sessionStorage.setItem('twiggy_session', token);
     sessionStorage.setItem('twiggy_demo', demo ? '1' : '0');
@@ -224,6 +269,7 @@ function setSession(token, { demo = false, profile = null } = {}) {
   nodes['order-panel'].hidden = true;
   renderProfile();
   renderCart(null);
+  renderOrders();
 }
 
 async function demoSession(profile = defaultProfile) {
@@ -424,14 +470,15 @@ nodes['logout-button'].addEventListener('click', async () => {
     resetChat();
   } catch (error) { nodes['account-error'].textContent = error.message; }
 });
-nodes['orders-button'].addEventListener('click', async () => {
-  if (!state.token) { setDialog('login'); return; }
-  nodes['order-panel'].hidden = false;
-  try {
-    await refreshOrders();
-    nodes['order-panel'].scrollIntoView({ block: 'nearest' });
-  } catch (error) { showNotice(error.message); }
+nodes['orders-button'].addEventListener('click', () => {
+  historyError = '';
+  nodes['orders-dialog'].showModal();
+  renderOrders();
+  void refreshOrderHistory();
 });
+nodes['close-orders'].addEventListener('click', () => nodes['orders-dialog'].close());
+nodes['refresh-history'].addEventListener('click', refreshOrderHistory);
+nodes['orders-sign-in'].addEventListener('click', () => setDialog('login'));
 nodes['refresh-orders'].addEventListener('click', () => refreshOrders().catch(error => showNotice(error.message)));
 nodes['new-chat'].addEventListener('click', async () => {
   if (state.running) return;
