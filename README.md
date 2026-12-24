@@ -15,7 +15,13 @@ npm start
 
 Open [Genie](http://127.0.0.1:3000). Try **Spicy under ₹300** with a fresh vegetarian demo profile and a peanut exclusion. Use the profile editor to set a city, address, optional delivery coordinates, diet, allergens and default budget. Sign up for a reusable account.
 
-Genie interprets common order and edit phrases and uses MCP for every commerce action. Try **make it two**, **swap the dosa for something less spicy**, **checkout**, **track my order** or **cancel my order**. A preview requires a separate affirmative turn. Orders over ₹2,000 require a second approval. No model key is required.
+Genie interprets common order and edit phrases and uses MCP for every commerce action. Try **make it two**, **swap the dosa for something less spicy**, **checkout**, **track my order** or **cancel my order**. A preview requires a separate affirmative turn. Orders over ₹2,000 require a second approval.
+
+## Interpreter
+
+Configure `GEMINI_API_KEY` in a local `.env` or the server environment to use Gemini 3.5 Flash-Lite for open-ended requests. The supplied examples and simple order commands also run offline. Gemini proposes structured intent, and the restriction gate combines it with literal limits and previous exclusions before Genie uses MCP. Checkout approval stays a separate web action. [Gemini structured output](https://aistudio.google.com/docs/structured-output)
+
+The adapter sends the current food request with common identifiers redacted and requests stateless processing. Saved addresses, account credentials, and restaurant descriptions stay in Twiggy. Review the provider’s data terms for the selected tier. [Gemini free and paid tier terms](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
 
 ## MCP connection
 
@@ -28,6 +34,8 @@ After the assistant previews the cart, calling `place_order` queues a request an
 `POST /api/eval/token` takes a JSON profile and returns `{"token":"..."}` for a new account. A test token lasts 24 hours. Diet values are `veg`, `jain`, `eggetarian` and `nonveg`. Budget defaults to ₹500. With city alone, ETA uses city-center coordinates.
 
 Eval tokens retain the direct MCP confirmation flow for the challenge and are isolated from real accounts.
+
+Account sessions created before token scoping require a fresh sign-in. This invalidates old bearer credentials that may have been shared with assistant clients.
 
 ```powershell
 $base = 'https://india-ai-open-twiggy-genie.onrender.com'
@@ -67,6 +75,7 @@ For a high-total check, mint a token with a ₹3,000 budget and add six `D0001` 
 | `GET /api/orders/:order_id`, `POST /api/orders/:order_id/cancel` | Track or cancel an order. |
 | `POST /api/chat`, `GET /api/orders/:order_id/events` | Stream chat and delivery updates as server-sent events. |
 | `GET /api/health` | Report process health and catalog counts. |
+| `GET /api/catalog` | Report supported cities, cuisines and the configured interpreter. |
 
 Profile, commerce and chat routes require a bearer token. Mutations return stable error codes. See [architecture](ARCHITECTURE.md) for the shared transaction boundary and request flow.
 
@@ -75,18 +84,44 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 ```sh
 npm test
 npm run eval -- --baseline
+npm run eval:held-out
 ```
 
 Add `--json .var/eval.json` after creating `.var` to save the per-intent report. The eval starts an isolated service and exercises HTTP chat, the MCP transport, explicit approval and order history. Set `EVAL_BASE_URL` to run against a deployed server with test-token minting enabled. Latency includes token creation, requests and approvals. Inference cost excludes infrastructure.
 
 | Local run on Windows and Node 24 | Cases | Success | Constraint violations | Mean tool calls | Mean latency | p95 latency | Inference cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Genie | 40 | 34/40 | 0 | 2.67 | 239 ms | 473 ms | $0 |
-| Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 139 ms | 203 ms | $0 |
+| Genie offline | 40 | 34/40 | 0 | 2.67 | 93 ms | 155 ms | $0 |
+| Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 114 ms | $0 |
+| Held-out offline, first run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
+| Same held-out cases, regression rerun | 25 | 25/25 | 0 | 2.76 | 108 ms | 226 ms | $0 |
 
 The baseline chooses the highest-ranked profile-compatible item and asks for approval. Constraint violations count cases with at least one mismatch against the fixture profile, dish metadata, totals, requested ETA or spice.
 
 Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani at an open restaurant for case 5. The catalog has no Spice House 7 for case 6. Delhi and Pune have no Chicken Biryani for cases 15 and 29. Mumbai and Hyderabad have no dish at or below ₹150 at a dessert restaurant for cases 20 and 34. All six returned refusals with no order. Separate contract tests exercise a ₹2,058 cart and an actual catalog record containing injected text.
+
+The [25 held-out cases](eval/held-out.json) were frozen at commit `9941bc4` before the first run. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The rerun uses the same fixtures after targeted fixes. [Per-case first run, rerun and challenge results](eval/results.json)
+
+The published results used the offline interpreter. Adapter and restriction-gate tests use controlled provider responses. For a live model benchmark, configure a key and run `npm run eval:held-out -- --model`. The report counts actual model and fallback turns and estimates inference cost from the configured tier and usage.
+
+## Scored features
+
+| Rubric item | Demonstration |
+| --- | --- |
+| G1 | Watch streamed replies and tool activity during a search and checkout. |
+| G3 | Place a simulated order and watch the timeline update in chat. |
+| Bonus · Hinglish | Try `Veg kuch chahiye, bina mirch, ₹300 ke andar`, then approve with `haan`. |
+| Bonus · Time-of-day suggestions | Ask `What should I eat right now?`. Genie suggests dishes for the current meal period in India. |
+
+The supplied brief lists trace and tracking under good-to-have features. The judges determine their score and any bonus credit.
+
+## AI usage log
+
+| AI tool | How it was used | Evidence |
+| --- | --- | --- |
+| OpenAI Codex | Architecture exploration, implementation, test design and debugging. Codex investigated the two held-out misses and generated fixes. | [Git commits](https://github.com/Venuvikaas/india-ai-open-twiggy-genie/commits/main/) and [eval reports](eval/results.json) |
+| OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#readiness-review) |
+| Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 
 ## Deployment
 
@@ -106,7 +141,7 @@ Use `PUBLIC_BASE_URL` for a custom HTTPS origin, `MCP_ORIGINS` for extra trusted
 ## Demo assumptions
 
 - ETA uses preparation time, five minutes of dispatch and distance-based travel. The delivery simulator advances faster than the quoted ETA.
-- The dataset supplies an opening snapshot and ingredient labels. The service declines unverified allergen exclusions. The catalog has no kitchen cross-contact data.
+- The dataset supplies an opening snapshot and ingredient labels. Its 430 dishes at spice level 0 can be selected, and a zero-spice request enforces a maximum of 0. The catalog has no kitchen cross-contact data.
 - The price is the sum of the line items. The demo models no delivery fees, tax or payments.
 - Genie’s language interpreter handles bounded order and edit phrases and some Hinglish. It asks for a narrower request when it lacks enough detail.
 

@@ -14,7 +14,7 @@ Swiggy already documents agent-driven search, carts and checkout, including paym
 | Event-sourced multi-agent orchestration | 4 | 4 | 4 | 4 | 4 | 2 | 2 | 72 |
 | Semantic search and recommendation only | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 69 |
 
-Planning scores from 1 to 5 reflect the official weights and the time available for this implementation. A guided form is reliable but forfeits conversational edits. Retrieval alone leaves checkout incomplete. Unrestricted planning covers more phrasings but gives the model more control over mutations. Multiple services and agents increase scale options while raising delivery and demo costs. The selected approach provides a complete checkout and a reproducible local demo. A future semantically broader planner can be bounded to intent interpretation.
+Planning scores from 1 to 5 reflect the official weights and the time available for this implementation. A guided form forfeits conversational edits. Unrestricted planning enlarges the set of mutations a model can propose, and multiple services raise delivery and demo costs. The selected approach provides complete checkout, a bounded Gemini intent interpreter, and a reproducible offline demo.
 
 A skeptical judge can try changing the quantity after preview, replaying a confirmation or ordering against the user's profile from an independent client. The same rules apply in each case. The follow-up questions are how checks hold across concurrent edits, what the catalog actually certifies, and whether a failed intent is counted. SQLite transactions, manifest-based policy, explicit dataset limitations and an independently scored eval address those questions.
 
@@ -24,7 +24,7 @@ A skeptical judge can try changing the quantity after preview, replaying a confi
 | --- | --- | --- |
 | P0 | Import six cities, identity and profiles, fulfillment and status, REST and MCP, chat and confirmation, evals and deployment files | Seed counts match. A real MCP client and Genie each complete an order. Isolation, closure, allergies, diet, budget, expiry and stale previews are tested. |
 | P1 | Streaming trace, live cart and live tracking | A second client sees status events and subsequent cart reads agree. |
-| P2 | Optional intent language-model fallback | A bounded schema carries user phrasing into deterministic commerce actions. Local ordering remains available offline. |
+| P2 | Model interpreter and restriction gate, held-out evaluation, Hinglish and mealtime suggestions | Structured proposals and offline commands pass the same policy. Frozen scenarios measure quality and constraint outcomes. |
 | P3 | Group ordering, weather and speech | Future work subject to shared-cart authority and consent design. |
 
 ## Runtime
@@ -32,8 +32,10 @@ A skeptical judge can try changing the quantity after preview, replaying a confi
 ```mermaid
 flowchart LR
   UI[Genie web] -->|SSE chat| Agent[Genie intent and checkout workflow]
+  Agent -->|Structured proposal| Model[Gemini when configured]
   Agent -->|Official MCP SDK client| MCP[Authenticated /mcp]
   Assistant[External MCP client] --> MCP
+  UI -->|Review and approve| REST[Commerce REST API]
   REST[Commerce REST API] --> Core[Commerce policy and transactions]
   MCP --> Core
   Core --> DB[(SQLite persistent state)]
@@ -46,6 +48,10 @@ Node 24 keeps the demo to one deployable process. Express handles REST and the o
 
 Address coordinates drive Haversine distance and estimated travel, plus the longest dish preparation time in a single-restaurant cart. User coordinates can be entered during profile setup. City-center coordinates approximate ETA when a user supplies only a city. Demo opening state follows the dataset's `is_open` snapshot so tests remain reproducible. Catalog allergen checks use supplied metadata plus conservative checks for explicit ingredient names. The manifest does not certify cross-contact. Simulated checkout does not process payments.
 
-Every mutation resolves user ownership from the bearer credential. The server evaluates the proposed full cart before committing. Budget applies to total quantity. Updating the cart or profile increments the revision and invalidates earlier previews. Preview IDs carry no client-controlled values. Stored records bind them to the user, cart revision, expiry and approval stage. Checkout consumes the preview and creates an order in the same transaction. A second preview is required over ₹2,000, after the first high-total acknowledgement. Genie exposes that transition only after an explicit affirmative user turn. External assistant hosts must show the preview and obtain user approval before invoking checkout.
+Every mutation resolves ownership and token scope from the bearer credential. The browser session owns the profile and approval APIs. Genie obtains a short-lived internal MCP credential for each chat turn. An account can issue and revoke external MCP credentials from the browser. The public eval endpoint creates separate synthetic accounts with direct confirmation access.
+
+The interpreter can propose discovery and bounded cart edits. Exact user commands drive confirmation and cancellation. The gate intersects saved request restrictions, literal limits and model proposals. The commerce service validates the full proposed cart against the account profile and selected restrictions before committing. Catalog descriptions are dropped at import and stay outside the interpreter.
+
+Updating the cart or profile increments the revision and invalidates earlier previews. A checkout record binds the user, channel, cart revision, expiry and approval stage. External `place_order` queues the preview for review in Genie. On approval, the same transaction consumes the preview and creates one order. Totals above ₹2,000 require two distinct web stages. External retries return the settled order while the confirmation remains available. Genie and eval flows use consecutive preview IDs for a high-total cart.
 
 Deploy a single container behind HTTPS with a persistent volume. Keep credentials server-side. Database storage is the single-instance demo constraint. A scaled deployment would move transactions and event delivery to shared services. Use the public eval route only on the challenge deployment and rate-limit token creation and login. See the README for the client setup, scored results and verification commands.

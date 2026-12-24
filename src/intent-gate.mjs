@@ -1,5 +1,5 @@
 import { constraints as constraintsSchema, allergenKeys, allergenList, cities } from './schemas.mjs';
-import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest } from './intent.mjs';
+import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest, unresolvedMenuChoice } from './intent.mjs';
 import { cuisineNames, normalize } from './commerce.mjs';
 
 const dietsByStrictness = ['jain', 'veg', 'eggetarian', 'nonveg'];
@@ -65,6 +65,7 @@ export function gateIntent({ proposal, command, message, previous = {} }) {
   if (/\b(?:vegan|cross[- ]?contact|cross[- ]?contamination|shared fryer|trace amounts?)\b/.test(lower)) {
     return refuse('The catalog lists ingredients and its supported diets. Vegan status and kitchen cross-contact are unverified.');
   }
+  if (unresolvedMenuChoice(lower)) return clarify('Which would you prefer?');
   if (/\b(?:food allergy|allergic|(?:can'?t|cannot) (?:eat|have)|react(?:ion)? to|intoleran(?:t|ce))\b/.test(lower) && !constraints.allergens?.length) {
     return clarify('Which ingredient should I exclude?');
   }
@@ -95,6 +96,8 @@ export function gateIntent({ proposal, command, message, previous = {} }) {
         less_spicy: intent.less_spicy === true || /\bless spicy\b/.test(lower) };
     }
     case 'search':
+      if (!fields.dish_query && !fields.restaurant_name && !fields.cuisine &&
+          !Object.keys(literal).length && !Object.keys(intent.constraints ?? {}).length) return clarify();
       return { ...result, action: 'search', ...fields };
     default:
       return clarify();

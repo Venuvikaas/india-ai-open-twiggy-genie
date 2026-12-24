@@ -12,7 +12,9 @@ The signature moment is approving a preview after a conflicting or stale action 
 
 ## Judge questions
 
-**Why does the confirmation ID live in code?** The server binds it to the user, exact cart revision, expiry and approval stage. The transaction consumes the ID and creates the order together. External MCP hosts collect human approval for each preview.
+**Why does the confirmation ID live in code?** The server binds it to the user, exact cart revision, channel, expiry and approval stage. The transaction consumes the ID and creates the order together. A real account's external assistant queues a request for approval in Genie's Orders dialog. Synthetic eval accounts retain the direct flow.
+
+To show the external approval separately, connect a token from **My profile → Connect an external assistant**. Preview and call placement in MCP Inspector, then show that the order appears only after the account holder approves in Genie. A ₹2,058 cart demonstrates the two distinct browser approvals.
 
 **How does Genie decide whether to ask?** A specific dish, restaurant, cuisine or measurable constraint gives Genie enough information to search. It asks one narrowing question when the request is vague or an edit could affect several items. Placement needs a separate affirmative turn for the current preview.
 

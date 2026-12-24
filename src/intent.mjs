@@ -14,7 +14,7 @@ const allergenTerm = String.raw`(?:tree[ _-]?nuts?|groundnuts?|peanuts?|nuts?|ca
 const listedAvoid = new RegExp(String.raw`\b(?:no |without |avoid(?:ing)? |allergic to |free of )(` + allergenTerm
   + String.raw`(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*[&/]\s*)` + allergenTerm + String.raw`)+)\b`, 'gi');
 const suffixAvoid = /\b(peanuts?|groundnuts?|tree[ _-]?nuts?|nuts?|dairy|milk|gluten|wheat|soy(?:a)?|shellfish|eggs?|sesame)\s*[- ]\s*free\b/gi;
-const budgetPattern = /(?:\b(?:under|below|less than|at most|up to|within(?: a budget of)?|budget(?: of)?|cap(?: of)?|ceiling(?: of)?|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*|₹\s*)(\d[\d,]*)(?![\d,])(?:\s*(?:rupees?|rs\.?|inr))?\b(?!\s*(?:min|hour))/gi;
+const budgetPattern = /(?:\b(?:under|below|less than|at most|up to|within(?: a budget of)?|budget(?: of)?|cap(?: of)?|ceiling(?: of)?|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*|₹\s*)(\d+(?:,\d+)*(?:\.\d{1,2})?)(?![\d]|,\d|\.\d)(?:\s*(?:rupees?|rs\.?|inr))?\b(?!\s*(?:min|hour))/gi;
 const etaPattern = /\b(?:(?:within|under|in|by|around|arrives? in|delivery in|at most)\s*)?(\d{1,3})\s*[- ]?\s*(?:minutes?|mins?(?![a-z]))\b/gi;
 const zeroSpice = /\b(?:no spice|zero[- ]spice|spice(?: level)?\s*(?:(?:of|at)\s*|[:=]\s*)?0(?:\s*\/\s*5)?|bina mirch)\b/i;
 const cuisineAliases = [...cuisineNames.map(c => [c.toLowerCase(), c]), ['dessert', 'Desserts'], ['sweet', 'Desserts'], ['sweets', 'Desserts']];
@@ -66,7 +66,11 @@ export function literalRestrictions(message) {
   const raw = normalizeRequest(message);
   const plain = normalize(raw);
   const constraints = {};
-  const budgets = [...raw.matchAll(budgetPattern)].map(match => Number(match[1].replaceAll(',', '')));
+  const budgets = [...raw.matchAll(budgetPattern)].map(match => {
+    const amount = Number(match[1].replaceAll(',', ''));
+    const exclusive = /^(?:under|below|less than)\b/i.test(match[0]);
+    return exclusive ? Math.ceil(amount) - 1 : Math.floor(amount);
+  });
   if (budgets.length) constraints.max_total = Math.min(100_000, ...budgets);
   const etas = [...raw.matchAll(etaPattern)].map(match => Number(match[1]));
   if (etas.length) constraints.max_eta_minutes = Math.min(240, ...etas);
@@ -91,6 +95,12 @@ export function literalQuantity(message) {
   const raw = normalizeRequest(message);
   const quantity = raw.match(requestedQuantity)?.[1] ?? raw.match(leadingQuantity)?.[1];
   return quantity === undefined ? undefined : asQuantity(quantity);
+}
+
+export function unresolvedMenuChoice(message) {
+  const choices = normalizeRequest(message).replace(listedAvoid, ' ').replace(aliasPhrase, ' ').replace(suffixAvoid, ' ');
+  return /\b(?:should i|which (?:would|should)|deciding between)\b[^?!.]*\bor\b/.test(choices) &&
+    !/\b(?:you (?:choose|decide|pick)|(?:choose|decide|pick) for me|either is fine)\b/.test(choices);
 }
 
 export function interpret(message) {

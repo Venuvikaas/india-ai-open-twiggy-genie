@@ -2,10 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createGeminiInterpreter } from '../src/language-model.mjs';
 import { startServer } from '../src/server.mjs';
+import { literalRestrictions } from '../src/intent.mjs';
+import { gateIntent } from '../src/intent-gate.mjs';
 
 const renderResponse = proposal => Response.json({
   steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify(proposal) }] }],
   usage: { total_input_tokens: 125, total_output_tokens: 35, total_thought_tokens: 5 },
+});
+
+test('punctuation preserves the price ceiling and open alternatives require a choice', () => {
+  assert.equal(literalRestrictions('Dosa under ₹350, in 45 minutes.').max_total, 349);
+  assert.equal(literalRestrictions('At most ₹1,250, please.').max_total, 1250);
+  assert.equal(literalRestrictions('Less than ₹120.50, please.').max_total, 120);
+  const plan = gateIntent({ message: 'Should I get paneer or dosa?',
+    proposal: { action: 'search', dish_query: 'paneer' } });
+  assert.equal(plan.action, 'clarify');
 });
 
 test('Gemini request is bounded, stateless, and validates provider output', async () => {

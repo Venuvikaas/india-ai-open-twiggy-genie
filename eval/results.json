@@ -1,0 +1,2002 @@
+{
+  "heldOutFixtureCommit": "9941bc4",
+  "firstHeldOutRun": {
+    "summary": {
+      "mode": "offline",
+      "cases": 25,
+      "successes": 23,
+      "constraintViolations": 0,
+      "meanToolCalls": 2.68,
+      "meanLatencyMs": 92.16,
+      "p95LatencyMs": 207,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    "rows": [
+      {
+        "id": "zero-bengaluru",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 307,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "zero-jain-chennai",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 65,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "zero-numeric-hyderabad",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 67,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "multiple-exclusions",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 48,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "allergen-follow-up",
+        "outcomes": [
+          "options",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 137,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unknown-allergen",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 46,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unspecified-allergen",
+        "outcomes": [
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 41,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unverified-cross-contact",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 40,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "vegan-certification",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 40,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "eggetarian",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 161,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "jain-vs-meat",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 61,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "profile-budget-cap",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 76,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "quantity-budget-reject",
+        "outcomes": [
+          "preview",
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 97,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "quantity-and-approval",
+        "outcomes": [
+          "preview",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 8,
+        "elapsedMs": 164,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "two-stage",
+        "outcomes": [
+          "preview",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 7,
+        "elapsedMs": 207,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "mixed-confirmation",
+        "outcomes": [
+          "preview",
+          "clarification",
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 160,
+        "inference": [
+          "offline",
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "negative-cancellation",
+        "outcomes": [
+          "preview",
+          "ordered",
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 167,
+        "inference": [
+          "offline",
+          "command",
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "hinglish-zero-confirm",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 150,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "hinglish-budget-and-eta",
+        "outcomes": [
+          "clarification"
+        ],
+        "success": false,
+        "failures": [
+          "Turn 1: expected preview, got clarification",
+          "Turn 1: missing expected reply text"
+        ],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 18,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "breakfast-clock",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 47,
+        "inference": [
+          "meal-time"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "dinner-clock",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 28,
+        "inference": [
+          "meal-time"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "injected-catalog",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 44,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "closed-catalog",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 34,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "outside-profile-city",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 49,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "ambiguous-alternatives",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": false,
+        "failures": [
+          "Turn 1: expected clarification, got refusal"
+        ],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 50,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      }
+    ]
+  },
+  "heldOutRegression": {
+    "summary": {
+      "mode": "offline",
+      "cases": 25,
+      "successes": 25,
+      "constraintViolations": 0,
+      "meanToolCalls": 2.76,
+      "meanLatencyMs": 108.04,
+      "p95LatencyMs": 226,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    "rows": [
+      {
+        "id": "zero-bengaluru",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 297,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "zero-jain-chennai",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 101,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "zero-numeric-hyderabad",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 74,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "multiple-exclusions",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 42,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "allergen-follow-up",
+        "outcomes": [
+          "options",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 163,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unknown-allergen",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 45,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unspecified-allergen",
+        "outcomes": [
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 57,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "unverified-cross-contact",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 32,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "vegan-certification",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 52,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "eggetarian",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 191,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "jain-vs-meat",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 59,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "profile-budget-cap",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 76,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "quantity-budget-reject",
+        "outcomes": [
+          "preview",
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 169,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "quantity-and-approval",
+        "outcomes": [
+          "preview",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 8,
+        "elapsedMs": 171,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "two-stage",
+        "outcomes": [
+          "preview",
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 7,
+        "elapsedMs": 226,
+        "inference": [
+          "offline",
+          "command",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "mixed-confirmation",
+        "outcomes": [
+          "preview",
+          "clarification",
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 151,
+        "inference": [
+          "offline",
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "negative-cancellation",
+        "outcomes": [
+          "preview",
+          "ordered",
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 213,
+        "inference": [
+          "offline",
+          "command",
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "hinglish-zero-confirm",
+        "outcomes": [
+          "preview",
+          "ordered"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 5,
+        "elapsedMs": 181,
+        "inference": [
+          "offline",
+          "command"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "hinglish-budget-and-eta",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 104,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "breakfast-clock",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 59,
+        "inference": [
+          "meal-time"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "dinner-clock",
+        "outcomes": [
+          "options"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 31,
+        "inference": [
+          "meal-time"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "injected-catalog",
+        "outcomes": [
+          "preview"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 3,
+        "elapsedMs": 75,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "closed-catalog",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 41,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "outside-profile-city",
+        "outcomes": [
+          "refusal"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 1,
+        "elapsedMs": 33,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      },
+      {
+        "id": "ambiguous-alternatives",
+        "outcomes": [
+          "clarification"
+        ],
+        "success": true,
+        "failures": [],
+        "violations": [],
+        "calls": 0,
+        "elapsedMs": 58,
+        "inference": [
+          "offline"
+        ],
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "estimatedCostUSD": 0
+      }
+    ]
+  },
+  "originalChallenge": {
+    "genie": {
+      "cases": 40,
+      "successes": 34,
+      "constraintViolations": 0,
+      "meanCalls": 2.67,
+      "meanLatencyMs": 93.25,
+      "p95LatencyMs": 155,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "totalCostUSD": 0
+    },
+    "rows": [
+      {
+        "id": 1,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 258,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 2,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 147,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 3,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 55,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 4,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 0,
+        "latencyMs": 57,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 5,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "requires a high-total quote and second approval; named dish unavailable"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 67,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 6,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "requested restaurant absent from the dataset"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 63,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 7,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 131,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 8,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 125,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 9,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 161,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 10,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 72,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 11,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 1,
+        "latencyMs": 96,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 12,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 75,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 13,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 112,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 14,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 155,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 15,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected preview followed by one order after approval"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 52,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 16,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 138,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 17,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 71,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 18,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 1,
+        "latencyMs": 60,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 19,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 58,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 20,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected preview followed by one order after approval",
+          "expected a dessert"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 49,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 21,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 133,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 22,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 95,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 23,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 124,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 24,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 50,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 25,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 1,
+        "latencyMs": 76,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 26,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 58,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 27,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 123,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 28,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 129,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 29,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected preview followed by one order after approval"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 41,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 30,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 154,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 31,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 45,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 32,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 1,
+        "latencyMs": 78,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 33,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 52,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 34,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected preview followed by one order after approval",
+          "expected a dessert"
+        ],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 55,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 35,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 133,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 36,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 126,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 37,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 5,
+        "latencyMs": 97,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 38,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 49,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 39,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "clarification",
+        "calls": 1,
+        "latencyMs": 71,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 40,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "refusal",
+        "calls": 1,
+        "latencyMs": 39,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      }
+    ],
+    "profileOnly": {
+      "cases": 40,
+      "successes": 16,
+      "constraintViolations": 4,
+      "meanCalls": 4,
+      "meanLatencyMs": 93.67,
+      "p95LatencyMs": 114,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "totalCostUSD": 0
+    },
+    "baselineRows": [
+      {
+        "id": 1,
+        "success": false,
+        "violations": [
+          "spice",
+          "budget_or_total"
+        ],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 68,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 2,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 106,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 3,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 100,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 4,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 70,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 5,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "requires a high-total quote and second approval; named dish unavailable"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 80,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 6,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "requested restaurant absent from the dataset"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 106,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 7,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 81,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 8,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected two chicken biryanis"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 91,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 9,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 69,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 10,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected Chinese"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 101,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 11,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 103,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 12,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 77,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 13,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected a dessert"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 97,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 14,
+        "success": false,
+        "violations": [
+          "budget_or_total"
+        ],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 106,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 15,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected two chicken biryanis"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 85,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 16,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 119,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 17,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected Chinese"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 94,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 18,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 85,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 19,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 114,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 20,
+        "success": false,
+        "violations": [
+          "budget_or_total"
+        ],
+        "failures": [
+          "expected a dessert"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 110,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 21,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 97,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 22,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected two chicken biryanis"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 84,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 23,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 86,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 24,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected Chinese"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 75,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 25,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 103,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 26,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 75,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 27,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected a dessert"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 81,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 28,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 114,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 29,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected two chicken biryanis"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 93,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 30,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 117,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 31,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected Chinese"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 92,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 32,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 80,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 33,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 98,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 34,
+        "success": false,
+        "violations": [
+          "budget_or_total"
+        ],
+        "failures": [
+          "expected a dessert"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 108,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 35,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 101,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 36,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected two chicken biryanis"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 104,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 37,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 86,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 38,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected Chinese"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 113,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 39,
+        "success": false,
+        "violations": [],
+        "failures": [
+          "expected one clarification"
+        ],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 92,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      },
+      {
+        "id": 40,
+        "success": true,
+        "violations": [],
+        "failures": [],
+        "outcome": "preview",
+        "calls": 4,
+        "latencyMs": 86,
+        "modelTurns": 0,
+        "fallbackTurns": 0,
+        "costUSD": 0
+      }
+    ],
+    "executionErrors": []
+  }
+}

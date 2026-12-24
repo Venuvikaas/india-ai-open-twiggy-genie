@@ -109,7 +109,10 @@ export function startServer({
   });
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok', catalog: catalogSize }));
-  app.get('/api/catalog', (_request, response) => response.json({ cities: Object.keys(s.cities), cuisines: cuisineNames, eval_enabled: enableEval }));
+  app.get('/api/catalog', (_request, response) => response.json({
+    cities: Object.keys(s.cities), cuisines: cuisineNames, eval_enabled: enableEval,
+    interpreter: intentModel?.name ?? 'offline',
+  }));
   app.get('/api/profile', auth, (request, response) =>
     response.json({ profile: users.profile(request.auth.userId), scope: request.auth.scope }));
   app.put('/api/profile', webAuth, (request, response) => {
