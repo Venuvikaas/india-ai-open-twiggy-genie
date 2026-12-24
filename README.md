@@ -2,6 +2,8 @@
 
 Genie matches a food request against Twiggy’s catalog, then shows the cart, total and delivery estimate for approval. The web chat and external MCP clients use the same checkout rules. Orders and delivery are simulated.
 
+[Live Genie demo](https://india-ai-open-twiggy-genie.onrender.com/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.onrender.com/mcp)
+
 ## Run locally
 
 Use Node.js 24 or newer. The repository contains the challenge’s original JSON for 120 restaurants, 3,000 dishes and 40 intents.
@@ -22,13 +24,13 @@ Use Streamable HTTP at `/mcp` with the `Authorization: Bearer <token>` header. M
 `POST /api/eval/token` takes a JSON profile and returns `{"token":"..."}` for a new account. A test token lasts 24 hours. Diet values are `veg`, `jain`, `eggetarian` and `nonveg`. Budget defaults to ₹500. With city alone, ETA uses city-center coordinates.
 
 ```powershell
-$base = 'http://127.0.0.1:3000'
+$base = 'https://india-ai-open-twiggy-genie.onrender.com'
 $profile = @{ diet = 'veg'; allergens = @('peanut'); city = 'Bengaluru'; budget = 500 }
 $token = (Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body ($profile | ConvertTo-Json)).token
 npx --yes @modelcontextprotocol/inspector --cli "$base/mcp" --transport http --method tools/list --header "Authorization: Bearer $token"
 ```
 
-For a GUI client, select **Streamable HTTP**, set URL to `http://127.0.0.1:3000/mcp` and add `Authorization` with value `Bearer <token>`. For a deployment, replace the base URL with its HTTPS origin. [MCP Inspector connection guide](https://github.com/modelcontextprotocol/inspector/blob/main/docs/mcp-server-configuration.md)
+For a GUI client, select **Streamable HTTP**, use `https://india-ai-open-twiggy-genie.onrender.com/mcp` and add `Authorization` with value `Bearer <token>`. When running locally, use `http://127.0.0.1:3000` as the base URL. [MCP Inspector connection guide](https://github.com/modelcontextprotocol/inspector/blob/main/docs/mcp-server-configuration.md)
 
 | Tool | Input and result |
 | --- | --- |
@@ -79,6 +81,8 @@ The baseline chooses the highest-ranked profile-compatible item and asks for app
 Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani at an open restaurant for case 5. The catalog has no Spice House 7 for case 6. Delhi and Pune have no Chicken Biryani for cases 15 and 29. Mumbai and Hyderabad have no dish at or below ₹150 at a dessert restaurant for cases 20 and 34. All six returned refusals with no order. Separate contract tests exercise a ₹2,058 cart and an actual catalog record containing injected text.
 
 ## Deployment
+
+The public demo runs on Render Free. The first request after inactivity may take about a minute while the service starts. The HTTPS smoke test verified token minting, tool discovery, a chat preview, approval and MCP order tracking.
 
 Use one instance. The included Render Blueprint configures a free demo, checks `/api/health` and enables test-token minting. Free Render storage is ephemeral. For persistent accounts and orders, attach a writable volume and point `TWIGGY_DB` at the SQLite file on it. [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Render disks](https://render.com/docs/disks)
 
