@@ -1,0 +1,194 @@
+import { normalize } from './commerce.mjs';
+import { interpret } from './intent.mjs';
+import { callTool, connectMcp } from './mcp.mjs';
+import { Problem } from './store.mjs';
+
+const rupees = value => '₹' + value.toLocaleString('en-IN');
+const matchItem = (item, query) => normalize(item.name).includes(normalize(query));
+const summary = cart => cart.items.map(i => i.quantity + ' × ' + i.name).join(', ')
+  + ' from ' + cart.restaurant.name + ' · ' + rupees(cart.total) + ' · about ' + cart.eta_minutes + ' min';
+const textAdvice = 'What would help me narrow it down: a dish, a cuisine, a budget, or an ETA?';
+const clarification = text => ({ kind: 'clarification', text });
+const refusal = text => ({ kind: 'refusal', text });
+
+export function genie(store, endpoint) {
+  const { db } = store;
+  return async ({ userId, token }, message, emit) => {
+    const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
+    const state = row ? JSON.parse(row.state) : {};
+    const plan = interpret(message);
+    let client;
+    async function tool(name, args = {}) {
+      const start = performance.now();
+      const { confirmation_id, prior_confirmation_id, ...safeArgs } = args;
+      emit('tool', { phase: 'start', name, input: safeArgs });
+      try {
+        client ??= await connectMcp(endpoint(), token);
+        const result = await callTool(client, name, args);
+        const resultSummary = result.restaurants ? result.restaurants.length + ' matching restaurants'
+          : result.dishes ? result.dishes.length + ' matching dishes'
+            : result.order ? result.order.status : result.cart.items.length + ' cart items';
+        emit('tool', { phase: 'success', name, duration_ms: Math.round(performance.now() - start), summary: resultSummary });
+        if (result.cart) emit('cart', { cart: result.cart });
+        if (result.order) emit('order', { order: result.order });
+        return result;
+      } catch (error) {
+        emit('tool', { phase: 'error', name, duration_ms: Math.round(performance.now() - start),
+          summary: error instanceof Problem ? error.message : 'The tool could not complete.' });
+        throw error;
+      }
+    }
+
+    async function makePreview(prior_confirmation_id) {
+      const result = await tool('preview_order', prior_confirmation_id ? { prior_confirmation_id } : {});
+      state.pending = result.confirmation_id;
+      const spend = result.cart.requires_extra_confirmation && result.confirmation_stage === 1
+        ? ' This total exceeds ₹2,000 and requires two approvals.'
+        : result.confirmation_stage === 2 ? ' This is the final approval for a total above ₹2,000.' : '';
+      return {
+        kind: 'preview',
+        text: summary(result.cart) + '. Delivery to ' + result.delivery_address + '.' + spend
+          + ' Say “yes” to ' + (result.confirmation_stage === 1 && spend ? 'acknowledge this total.' : 'place the order.'),
+        preview: {
+          cart: result.cart, stage: result.confirmation_stage,
+          delivery_address: result.delivery_address, expires_at: result.expires_at,
+        },
+      };
+    }
+
+    async function confirm() {
+      if (!state.pending) return clarification('Which cart would you like me to preview first?');
+      const confirmation_id = state.pending;
+      state.pending = null;
+      try {
+        const { order } = await tool('place_order', { confirmation_id });
+        state.lastOrder = order.order_id;
+        await tool('view_cart');
+        return { kind: 'ordered', text: 'Order placed. ' + summary(order.cart) + '.', order };
+      } catch (error) {
+        if (error.code === 'HIGH_TOTAL_CONFIRMATION_REQUIRED') return makePreview(confirmation_id);
+        if (error.code === 'INVALID_CONFIRMATION') {
+          const { cart } = await tool('view_cart');
+          if (cart.items.length) return makePreview();
+          return clarification('The cart changed since the preview. What would you like to order?');
+        }
+        throw error;
+      }
+    }
+
+    async function discover(request, edit = {}) {
+      const { dish_query, cuisine, restaurant_name, quantity, constraints, sort } = request;
+      if (!dish_query && !cuisine && !restaurant_name && !Object.keys(constraints).length) {
+        return clarification(textAdvice);
+      }
+      const filters = {
+        ...(dish_query ? { dish_query } : {}),
+        ...(restaurant_name ? { restaurant_name } : {}),
+        ...(cuisine ? { cuisine } : {}),
+        ...constraints,
+        quantity, sort,
+      };
+      const { restaurants } = await tool('search_restaurants', filters);
+      if (!restaurants.length) {
+        const target = dish_query || restaurant_name || cuisine || 'a dish';
+        return refusal('I couldn’t find ' + target + ' that fits your diet, exclusions, budget and delivery filters. Would you like to try another dish or restaurant?');
+      }
+      state.options = restaurants.slice(0, 3).map(r => ({ restaurant: r.name, ...r.matching_dishes[0] }));
+      state.request = { constraints, quantity };
+      if (request.browse) {
+        return {
+          kind: 'options', options: state.options,
+          text: state.options.map((dish, i) => (i + 1) + '. ' + dish.name + ' from ' + dish.restaurant + ' · '
+            + rupees(dish.price * quantity) + ' · ' + dish.eta_minutes + ' min').join('\n')
+            + '\nWhich option would you like to add?',
+        };
+      }
+      const restaurant = restaurants[0];
+      const best = restaurant.matching_dishes.find(d => d.id !== edit.replace_dish_id)
+        ?? restaurants.flatMap(r => r.matching_dishes).find(d => d.id !== edit.replace_dish_id);
+      if (!best) return refusal('I couldn’t find a different dish that fits the current cart constraints.');
+      await tool('add_to_cart', { dish_id: best.id, mode: edit.replace_dish_id ? 'set' : 'replace', quantity, constraints, ...edit });
+      const result = await makePreview();
+      if (constraints.allergens?.length) {
+        result.text = 'This matches your ' + constraints.allergens.map(a => a.replaceAll('_', ' ')).join(', ')
+          + ' exclusions in the catalog. ' + result.text;
+      }
+      return result;
+    }
+
+    async function editCart(edit) {
+      const { cart } = await tool('view_cart');
+      if (!cart.items.length) return clarification('Your cart is empty. What would you like to add first?');
+      const matches = edit.target ? cart.items.filter(item => matchItem(item, edit.target)) : cart.items;
+      if (matches.length !== 1) return clarification('Which item in your cart should I change?');
+      const item = matches[0];
+      if (edit.action === 'swap') {
+        const lessSpicy = /\bless spicy\b/i.test(message);
+        const constraints = { ...cart.constraints, ...edit.replacement.constraints, ...edit.constraints };
+        if (lessSpicy) {
+          if (item.spice_level === 1) return refusal(item.name + ' is already at the mildest spice level.');
+          constraints.min_spice = 1;
+          constraints.max_spice = Math.min(constraints.max_spice ?? 5, item.spice_level - 1);
+        }
+        return discover({
+          ...edit.replacement, browse: false, quantity: item.quantity, constraints,
+          restaurant_name: cart.items.length > 1 ? cart.restaurant.name : edit.replacement.restaurant_name,
+        }, { replace_dish_id: item.id });
+      }
+      const quantity = edit.action === 'remove' ? 0 : edit.quantity;
+      const updated = await tool('add_to_cart', { dish_id: item.id, mode: 'set', quantity, constraints: edit.constraints });
+      return updated.cart.items.length ? makePreview() : { kind: 'info', text: 'Your cart is empty.' };
+    }
+
+    async function run() {
+      switch (plan.action) {
+        case 'confirm': return confirm();
+        case 'decline':
+          state.pending = null;
+          return { kind: 'info', text: 'Checkout paused. Your cart is still here.' };
+        case 'track':
+        case 'cancel': {
+          const order_id = plan.order_id ?? state.lastOrder;
+          if (!order_id) return clarification('Which order should I ' + plan.action + '?');
+          const { order } = await tool(plan.action === 'track' ? 'track_order' : 'cancel_order', { order_id });
+          return { kind: 'order_status', text: 'Your order is ' + order.status.toLowerCase().replaceAll('_', ' ') + '.', order };
+        }
+        case 'cart': {
+          const { cart } = await tool('view_cart');
+          return { kind: 'info', text: cart.items.length ? summary(cart) + '.' : 'Your cart is empty.' };
+        }
+        case 'preview': return makePreview();
+        case 'quantity':
+        case 'swap':
+        case 'remove':
+          state.pending = null;
+          return editCart(plan);
+        case 'option': {
+          state.pending = null;
+          const option = state.options?.[plan.index - 1];
+          if (!option) return clarification('Which dish or cuisine should I look for?');
+          await tool('add_to_cart', { dish_id: option.id, mode: 'replace', ...state.request });
+          return makePreview();
+        }
+        default:
+          state.pending = null;
+          state.options = null;
+          return discover(plan);
+      }
+    }
+
+    try {
+      return await run();
+    } catch (error) {
+      if (!(error instanceof Problem)) throw error;
+      if (error.code === 'BUDGET_EXCEEDED' && error.details?.total > 2000) {
+        return { kind: 'high_budget_question', text: error.message + ' This also exceeds ₹2,000. What budget would you like to set in your profile?' };
+      }
+      return refusal(error.message);
+    } finally {
+      db.prepare('INSERT INTO conversations VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET state = excluded.state')
+        .run(userId, JSON.stringify(state));
+      if (client) await client.close();
+    }
+  };
+}

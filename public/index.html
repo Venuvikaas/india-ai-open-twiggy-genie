@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7ef">
+  <title>Genie by Twiggy</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#message">Skip to chat</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Twiggy Genie home"><span class="brand-mark" aria-hidden="true">✳</span> twiggy<b>.</b></a>
+      <span class="top-separator" aria-hidden="true"></span>
+      <span class="product">Genie</span>
+      <div class="top-actions">
+        <button id="orders-button" class="quiet-button" type="button">Orders</button>
+        <button id="account-button" class="account-button" type="button">Sign in <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="genie" aria-label="Chat with Genie">
+      <div id="welcome">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="hero-eyebrow"><span aria-hidden="true">✦</span> GENIE BY TWIGGY</div>
+            <h1>Hungry?<br><em>Ask Genie.</em></h1>
+            <p>Tell me what you’re craving. I’ll find a match for your taste, budget and delivery time.</p>
+          </div>
+        </div>
+        <div class="examples">
+          <h2>Try a request</h2>
+          <div class="example-grid">
+            <button class="example" type="button" data-prompt="Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I’m vegetarian">
+              <span class="example-icon red" aria-hidden="true">♨</span>
+              <span><strong>Spicy under ₹300</strong><small>Vegetarian · no peanuts</small></span>
+              <span class="example-link" aria-hidden="true">↗</span>
+            </button>
+            <button class="example" type="button" data-prompt="Find me a light Jain lunch">
+              <span class="example-icon green" aria-hidden="true">✿</span>
+              <span><strong>A light Jain lunch</strong><small>Browse compatible dishes</small></span>
+              <span class="example-link" aria-hidden="true">↗</span>
+            </button>
+            <button class="example" type="button" data-prompt="Show me desserts under ₹250">
+              <span class="example-icon gold" aria-hidden="true">✧</span>
+              <span><strong>Something sweet</strong><small>Desserts under ₹250</small></span>
+              <span class="example-link" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chat" class="chat" hidden>
+        <div class="chat-heading"><div class="chat-logo" aria-hidden="true">✦</div><div><h1>Genie</h1><p>Order with your preferences</p></div>
+          <button type="button" id="new-chat" class="quiet-button">New chat</button>
+        </div>
+        <div id="messages" class="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+      </div>
+
+      <div class="composer-area">
+        <form id="composer" class="composer">
+          <label class="sr-only" for="message">Tell Genie what you’re craving</label>
+          <textarea id="message" name="message" rows="1" maxlength="1500" required placeholder="Tell Genie what you’re craving…"></textarea>
+          <button type="submit" id="send" class="send" aria-label="Send message">↑</button>
+        </form>
+        <p class="composer-note"><span class="signal" aria-hidden="true"></span> Genie asks before placing any order.</p>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Cart and delivery profile">
+      <section class="panel" id="cart-panel">
+        <div class="panel-header"><h2>Your cart</h2><span class="label"><span class="signal"></span> Live</span></div>
+        <div id="cart" aria-live="polite">
+          <div class="cart-empty"><div class="bag" aria-hidden="true"></div><strong>Nothing in your cart yet</strong><p>Ask Genie for a dish to get started.</p></div>
+        </div>
+      </section>
+      <section class="panel profile-panel">
+        <div class="panel-header"><h2>Delivery profile</h2><button id="profile-button" type="button" class="text-button">Edit</button></div>
+        <div id="profile-summary">
+          <div class="profile-row"><span>City</span><strong>Bengaluru</strong></div>
+          <div class="profile-row"><span>Diet</span><strong>Vegetarian</strong></div>
+          <div class="profile-row"><span>Allergens</span><strong>Peanuts</strong></div>
+          <div class="profile-row"><span>Budget</span><strong>₹500</strong></div>
+        </div>
+      </section>
+      <section class="panel" id="order-panel" hidden>
+        <div class="panel-header"><h2>Orders</h2><button id="refresh-orders" type="button" class="text-button">Refresh</button></div>
+        <div id="order-list" aria-live="polite"></div>
+      </section>
+      <p class="sandbox-note">Simulated delivery · No payment</p>
+    </aside>
+  </main>
+
+  <dialog id="account-dialog" aria-labelledby="dialog-title">
+    <form id="account-form">
+      <div class="dialog-header"><h2 id="dialog-title">Sign in</h2><button id="close-dialog" class="icon-button" type="button" aria-label="Close">×</button></div>
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="quiet-button" data-mode="login">Sign in</button>
+        <button type="button" class="quiet-button" data-mode="signup">Create account</button>
+      </div>
+      <div id="credentials" class="form-stack">
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128"></label>
+      </div>
+      <fieldset id="profile-fields">
+        <div class="form-grid">
+          <label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+          <label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+        </div>
+        <label>Delivery address<input name="address" maxlength="300" autocomplete="street-address" placeholder="Apartment and street"></label>
+        <div class="form-grid">
+          <label>Allergens<input name="allergens" placeholder="Peanuts, soy, dairy"></label>
+          <label>Default budget in ₹<input name="budget" type="number" value="500" min="1" max="100000"></label>
+        </div>
+        <details class="location-fields">
+          <summary>Delivery coordinates</summary>
+          <p>Genie uses a city-center estimate when these are empty.</p>
+          <div class="form-grid">
+            <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90"></label>
+            <label>Longitude<input name="lng" type="number" step="any" min="-180" max="180"></label>
+          </div>
+        </details>
+      </fieldset>
+      <p id="account-error" class="error" role="alert"></p>
+      <button type="submit" class="primary-button" id="account-submit">Sign in</button>
+      <button type="button" class="text-button" id="demo-button">Continue with a demo profile</button>
+      <button type="button" class="text-button" id="logout-button" hidden>Sign out</button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: india-ai-open-twiggy-genie
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENABLE_EVAL
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"

@@ -1,0 +1,8 @@
+node_modules
+.git
+.var
+.env
+.env.*
+*.log
+twiggy-dataset.zip
+twiggy_genie_v1/*.csv
