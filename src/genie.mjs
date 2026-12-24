@@ -126,8 +126,8 @@ export function genie(store, endpoint) {
         const lessSpicy = /\bless spicy\b/i.test(message);
         const constraints = { ...cart.constraints, ...edit.replacement.constraints, ...edit.constraints };
         if (lessSpicy) {
-          if (item.spice_level === 1) return refusal(item.name + ' is already at the mildest spice level.');
-          constraints.min_spice = 1;
+          if (item.spice_level === 0) return refusal(item.name + ' is already at the mildest spice level.');
+          constraints.min_spice = 0;
           constraints.max_spice = Math.min(constraints.max_spice ?? 5, item.spice_level - 1);
         }
         return discover({

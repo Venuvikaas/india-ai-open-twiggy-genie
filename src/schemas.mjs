@@ -55,7 +55,7 @@ const id = z.string().trim().min(1).max(100);
 const limit = z.number().int().min(1).max(50);
 const qty = z.number().int().min(0).max(50);
 const minutes = z.number().int().min(1).max(240);
-const spice = z.number().int().min(1).max(5);
+const spice = z.number().int().min(0).max(5);
 
 export const constraints = z.object({
   diet: diet.optional(),
@@ -100,13 +100,17 @@ export const add = z.object({
 });
 export const preview = z.object({ prior_confirmation_id: id.optional() });
 export const place = z.object({ confirmation_id: id });
+export const decideApproval = place.extend({
+  decision: z.enum(['approve', 'decline']),
+  stage: z.union([z.literal(1), z.literal(2)]),
+});
 export const orderId = z.object({ order_id: id });
 export const empty = z.object({});
 export const chat = z.object({ message: text });
 
 export const dish = z.object({
   id, restaurant_id: id, name: z.string(), veg_type: z.enum(['veg', 'egg', 'nonveg']),
-  jain_friendly: z.boolean(), spice_level: z.number(), allergens: z.array(z.string()),
+  jain_friendly: z.boolean(), spice_level: spice, allergens: z.array(z.string()),
   price: z.number(), prep_minutes: z.number(), rating: z.number(), eta_minutes: z.number(),
 });
 export const restaurant = z.object({

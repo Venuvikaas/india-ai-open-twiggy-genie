@@ -72,6 +72,11 @@
     </section>
 
     <aside class="side" aria-label="Cart and delivery profile">
+      <section class="panel" id="approval-banner" hidden>
+        <div class="panel-header"><h2>Approval needed</h2></div>
+        <p class="order-empty">An external assistant prepared an order for your review.</p>
+        <button id="review-approval" class="primary-button approval-button" type="button">Review order</button>
+      </section>
       <section class="panel" id="cart-panel">
         <div class="panel-header"><h2>Your cart</h2><span class="label"><span class="signal"></span> Live</span></div>
         <div id="cart" aria-live="polite">
@@ -104,6 +109,7 @@
       </div>
     </div>
     <p id="orders-status" class="order-empty" role="status" hidden></p>
+    <section id="approval-list" aria-label="External orders awaiting approval" hidden></section>
     <div id="orders-history" aria-live="polite"></div>
     <button id="orders-sign-in" class="primary-button" type="button" hidden>Sign in</button>
   </dialog>
@@ -142,6 +148,15 @@
       <button type="submit" class="primary-button" id="account-submit">Sign in</button>
       <button type="button" class="text-button" id="demo-button">Continue with a demo profile</button>
       <button type="button" class="text-button" id="logout-button" hidden>Sign out</button>
+      <details id="assistant-access" class="assistant-access" hidden>
+        <summary>Connect an external assistant</summary>
+        <p>Use Streamable HTTP with a bearer token. Review orders from your assistant in Genie.</p>
+        <label>MCP URL<input id="assistant-url" type="url" readonly></label>
+        <button id="create-assistant-token" type="button" class="text-button">Create token</button>
+        <button id="revoke-assistant-tokens" type="button" class="text-button">Revoke assistant tokens</button>
+        <label id="assistant-credential" hidden>Assistant token<input id="assistant-token" type="text" readonly autocomplete="off" spellcheck="false"></label>
+        <p id="assistant-status" role="status"></p>
+      </details>
     </form>
   </dialog>
   <div id="notice" role="status" hidden></div>

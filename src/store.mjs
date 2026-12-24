@@ -25,7 +25,8 @@ export function openStore(filename) {
       id TEXT PRIMARY KEY, email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL
     ) STRICT;
     CREATE TABLE IF NOT EXISTS sessions (
-      digest TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
+      digest TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL,
+      scope TEXT NOT NULL CHECK (scope IN ('web', 'assistant', 'eval', 'genie'))
     ) STRICT;
     CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
     CREATE TABLE IF NOT EXISTS carts (
@@ -35,7 +36,8 @@ export function openStore(filename) {
     CREATE TABLE IF NOT EXISTS confirmations (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), revision INTEGER NOT NULL,
       expires INTEGER NOT NULL, stage INTEGER NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0,
-      used INTEGER NOT NULL DEFAULT 0
+      used INTEGER NOT NULL DEFAULT 0, channel TEXT NOT NULL DEFAULT 'direct',
+      approval_state TEXT, order_id TEXT
     ) STRICT;
     CREATE INDEX IF NOT EXISTS confirmations_user ON confirmations(user_id);
     CREATE TABLE IF NOT EXISTS orders (
@@ -47,6 +49,24 @@ export function openStore(filename) {
       user_id TEXT PRIMARY KEY REFERENCES users(id), state TEXT NOT NULL
     ) STRICT;
   `);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (!db.prepare('PRAGMA table_info(sessions)').all().some(column => column.name === 'scope')) {
+      db.exec("ALTER TABLE sessions ADD COLUMN scope TEXT NOT NULL DEFAULT 'eval' CHECK (scope IN ('web', 'assistant', 'eval', 'genie'))");
+      // Account credentials issued before scopes may already have been shared with assistants.
+      db.exec('DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email IS NOT NULL)');
+    }
+    if (!db.prepare('PRAGMA table_info(confirmations)').all().some(column => column.name === 'channel')) {
+      db.exec("ALTER TABLE confirmations ADD COLUMN channel TEXT NOT NULL DEFAULT 'direct'");
+      db.exec('ALTER TABLE confirmations ADD COLUMN approval_state TEXT');
+      db.exec('ALTER TABLE confirmations ADD COLUMN order_id TEXT');
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    db.close();
+    throw error;
+  }
   return {
     db,
     transaction(work) {
@@ -73,30 +93,39 @@ export function identity(store, now) {
       coordinate_source: input.lat === undefined ? 'city_center' : 'address',
     };
   }
-  function session(id, days) {
+  function session(id, scope, durationMs) {
     const token = randomBytes(32).toString('base64url');
-    db.prepare('DELETE FROM sessions WHERE expires <= ?').run(now());
-    db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(token), id, now() + days * day);
-    return token;
+    const at = now();
+    const expires = at + durationMs;
+    db.prepare('DELETE FROM sessions WHERE expires <= ?').run(at);
+    db.prepare('INSERT INTO sessions (digest, user_id, expires, scope) VALUES (?, ?, ?, ?)')
+      .run(digest(token), id, expires, scope);
+    return { token, expires_at: new Date(expires).toISOString(), scope };
   }
-  function create(input, email = null, password = null) {
+  function create(input, scope, email = null, password = null) {
     const id = randomUUID();
     const profile = normalize(input);
     return store.transaction(() => {
       db.prepare('INSERT INTO users VALUES (?, ?, ?, ?)').run(id, email, password, JSON.stringify(profile));
       db.prepare('INSERT INTO carts (user_id) VALUES (?)').run(id);
-      return { token: session(id, email ? 7 : 1), profile };
+      return { ...session(id, scope, email ? 7 * day : day), profile };
     });
   }
   return {
-    evalUser: create,
+    evalUser(input) { return create(input, 'eval'); },
+    demoUser(input) { return create(input, 'web'); },
+    assistantSession(id) { return session(id, 'assistant', 7 * day); },
+    genieSession(id) { return session(id, 'genie', 120_000); },
+    revokeAssistants(id) {
+      db.prepare("DELETE FROM sessions WHERE user_id = ? AND scope = 'assistant'").run(id);
+    },
     async signUp({ email, password, profile }) {
       const salt = randomBytes(16).toString('hex');
       const key = await derive(password, salt, 64);
       if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
         throw new Problem('EMAIL_IN_USE', 'An account already uses this email.', 409);
       }
-      return create(profile, email, salt + ':' + key.toString('hex'));
+      return create(profile, 'web', email, salt + ':' + key.toString('hex'));
     },
     async login({ email, password }) {
       const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
@@ -105,14 +134,14 @@ export function identity(store, now) {
       if (!timingSafeEqual(key, Buffer.from(hash, 'hex')) || !user) {
         throw new Problem('BAD_LOGIN', 'Check your email and password.', 401);
       }
-      return { token: session(user.id, 7), profile: JSON.parse(user.profile) };
+      return { ...session(user.id, 'web', 7 * day), profile: JSON.parse(user.profile) };
     },
     authenticate(header) {
       const match = /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(header ?? '');
-      const user = match && db.prepare('SELECT user_id FROM sessions WHERE digest = ? AND expires > ?')
+      const user = match && db.prepare('SELECT user_id, scope FROM sessions WHERE digest = ? AND expires > ?')
         .get(digest(match[1]), now());
       if (!user) throw new Problem('UNAUTHORIZED', 'A valid Twiggy bearer token is required.', 401);
-      return { userId: user.user_id, token: match[1] };
+      return { userId: user.user_id, token: match[1], scope: user.scope };
     },
     logout(token) { db.prepare('DELETE FROM sessions WHERE digest = ?').run(digest(token)); },
     profile(id) { return JSON.parse(db.prepare('SELECT profile FROM users WHERE id = ?').get(id).profile); },

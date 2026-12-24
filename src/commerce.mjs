@@ -96,7 +96,7 @@ function dishProblem(dish, user, input) {
   if (dish.eta_minutes > (input.max_eta_minutes ?? Infinity)) {
     return new Problem('ETA_EXCEEDED', dish.name + ' is outside the requested delivery time.');
   }
-  if (dish.spice_level < (input.min_spice ?? 1) || dish.spice_level > (input.max_spice ?? 5)) {
+  if (dish.spice_level < (input.min_spice ?? 0) || dish.spice_level > (input.max_spice ?? 5)) {
     return new Problem('SPICE_CONFLICT', dish.name + ' is outside the requested spice range.');
   }
 }
@@ -157,12 +157,14 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         { total: cart.total, budget: cap });
     }
   }
-  function confirmation(userId, id, revision) {
-    const record = db.prepare('SELECT * FROM confirmations WHERE id = ? AND user_id = ?').get(id, userId);
+  function findConfirmation(userId, id, channel) {
+    return db.prepare('SELECT * FROM confirmations WHERE id = ? AND user_id = ? AND channel = ?')
+      .get(id, userId, channel);
+  }
+  function verifyConfirmation(record, revision) {
     if (!record || record.used || record.expires <= now() || record.revision !== revision) {
       throw new Problem('INVALID_CONFIRMATION', 'That preview expired, was used, or the cart changed. Preview the current cart again.', 409);
     }
-    return record;
   }
   function orderView(record) {
     const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
@@ -177,6 +179,24 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
     const record = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(orderId, userId);
     if (!record) throw new Problem('ORDER_NOT_FOUND', 'No such order in your account.', 404);
     return record;
+  }
+  function approvalView(record, cart, user) {
+    return {
+      confirmation_id: record.id, expires_at: new Date(record.expires).toISOString(),
+      stage: record.stage, delivery_address: user.address || user.city, cart,
+    };
+  }
+  function settle(userId, intent, cart, user) {
+    const record = {
+      id: randomUUID(), placed: now(), cancelled: null, snapshot: JSON.stringify(cart),
+      address: user.address || user.city,
+    };
+    db.prepare('INSERT INTO orders (id, user_id, placed, snapshot, address) VALUES (?, ?, ?, ?, ?)')
+      .run(record.id, userId, record.placed, record.snapshot, record.address);
+    db.prepare("UPDATE confirmations SET used = 1, approval_state = 'APPROVED', order_id = ? WHERE id = ?")
+      .run(record.id, intent.id);
+    db.prepare("UPDATE carts SET revision = revision + 1, items = '[]', constraints = '{}' WHERE user_id = ?").run(userId);
+    return { order: orderView(record) };
   }
 
   return {
@@ -237,7 +257,7 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         return { cart: view };
       });
     },
-    preview(userId, { prior_confirmation_id }) {
+    preview(userId, { prior_confirmation_id }, channel = 'direct') {
       return store.transaction(() => {
         const user = identity.profile(userId);
         const cart = cartView(row(userId), user);
@@ -246,7 +266,11 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         let stage = 1;
         let expires = now() + confirmationMs;
         if (prior_confirmation_id) {
-          const prior = confirmation(userId, prior_confirmation_id, cart.revision);
+          if (channel === 'assistant') {
+            throw new Problem('WEB_APPROVAL_REQUIRED', 'Complete approval stages in Genie’s Orders panel.', 409);
+          }
+          const prior = findConfirmation(userId, prior_confirmation_id, channel);
+          verifyConfirmation(prior, cart.revision);
           if (!cart.requires_extra_confirmation || !prior.acknowledged || prior.stage !== 1) {
             throw new Problem('ACKNOWLEDGEMENT_REQUIRED', 'Acknowledge the first high-total preview before requesting another.');
           }
@@ -254,11 +278,12 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
           expires = prior.expires;
           db.prepare('UPDATE confirmations SET used = 1 WHERE id = ?').run(prior.id);
         } else {
-          db.prepare('DELETE FROM confirmations WHERE user_id = ?').run(userId);
+          db.prepare('DELETE FROM confirmations WHERE user_id = ? AND channel = ? AND (used = 0 OR expires <= ?)')
+            .run(userId, channel, now());
         }
         const id = randomUUID();
-        db.prepare('INSERT INTO confirmations (id, user_id, revision, expires, stage) VALUES (?, ?, ?, ?, ?)')
-          .run(id, userId, cart.revision, expires, stage);
+        db.prepare('INSERT INTO confirmations (id, user_id, revision, expires, stage, channel) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(id, userId, cart.revision, expires, stage, channel);
         return {
           confirmation_id: id, expires_at: new Date(expires).toISOString(),
           confirmation_stage: stage, requires_extra_confirmation: cart.requires_extra_confirmation,
@@ -266,31 +291,68 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         };
       });
     },
-    place(userId, { confirmation_id }) {
+    place(userId, { confirmation_id }, channel = 'direct') {
       const result = store.transaction(() => {
         const user = identity.profile(userId);
         const cart = cartView(row(userId), user);
-        const intent = confirmation(userId, confirmation_id, cart.revision);
+        const intent = findConfirmation(userId, confirmation_id, channel);
+        if (channel === 'assistant' && intent?.expires > now()) {
+          if (intent.order_id) return { order: orderView(ownedOrder(userId, intent.order_id)) };
+          if (intent.approval_state === 'DECLINED') {
+            throw new Problem('APPROVAL_DECLINED', 'The user declined this preview in Genie.', 409);
+          }
+        }
+        verifyConfirmation(intent, cart.revision);
         verify(cart, user);
+        if (channel === 'assistant') {
+          db.prepare("UPDATE confirmations SET approval_state = 'PENDING' WHERE id = ?").run(intent.id);
+          return { pending: approvalView(intent, cart, user) };
+        }
         if (cart.requires_extra_confirmation && intent.stage === 1) {
           db.prepare('UPDATE confirmations SET acknowledged = 1 WHERE id = ?').run(intent.id);
           return null;
         }
-        const record = {
-          id: randomUUID(), placed: now(), cancelled: null, snapshot: JSON.stringify(cart),
-          address: user.address || user.city,
-        };
-        db.prepare('INSERT INTO orders (id, user_id, placed, snapshot, address) VALUES (?, ?, ?, ?, ?)')
-          .run(record.id, userId, record.placed, record.snapshot, record.address);
-        db.prepare('UPDATE confirmations SET used = 1 WHERE id = ?').run(intent.id);
-        db.prepare("UPDATE carts SET revision = revision + 1, items = '[]', constraints = '{}' WHERE user_id = ?").run(userId);
-        return { order: orderView(record) };
+        return settle(userId, intent, cart, user);
       });
+      if (result?.pending) {
+        const { confirmation_id, expires_at, stage } = result.pending;
+        throw new Problem('WEB_APPROVAL_REQUIRED', 'Ask the user to approve this order in Genie’s Orders panel. Retry the same confirmation ID to check the result.', 409,
+          { confirmation_id, expires_at, stage });
+      }
       if (!result) {
         throw new Problem('HIGH_TOTAL_CONFIRMATION_REQUIRED',
           'This total exceeds ₹2,000. Request a second preview with prior_confirmation_id and obtain a second approval.', 409);
       }
       return result;
+    },
+    approvals(userId) {
+      const user = identity.profile(userId);
+      const cart = cartView(row(userId), user);
+      const records = db.prepare("SELECT * FROM confirmations WHERE user_id = ? AND channel = 'assistant' AND approval_state = 'PENDING' AND used = 0 AND revision = ? AND expires > ?")
+        .all(userId, cart.revision, now());
+      return { approvals: records.map(record => approvalView(record, cart, user)) };
+    },
+    decideApproval(userId, { confirmation_id, decision, stage }) {
+      return store.transaction(() => {
+        const user = identity.profile(userId);
+        const cart = cartView(row(userId), user);
+        const intent = findConfirmation(userId, confirmation_id, 'assistant');
+        if (intent?.order_id && decision === 'approve') return { order: orderView(ownedOrder(userId, intent.order_id)) };
+        verifyConfirmation(intent, cart.revision);
+        if (intent.approval_state !== 'PENDING' || intent.stage !== stage) {
+          throw new Problem('APPROVAL_CHANGED', 'Reload Orders to see the current approval.', 409);
+        }
+        if (decision === 'decline') {
+          db.prepare("UPDATE confirmations SET approval_state = 'DECLINED', used = 1 WHERE id = ?").run(intent.id);
+          return { declined: true };
+        }
+        verify(cart, user);
+        if (cart.requires_extra_confirmation && stage === 1) {
+          db.prepare('UPDATE confirmations SET stage = 2 WHERE id = ?').run(intent.id);
+          return { approval: approvalView({ ...intent, stage: 2 }, cart, user) };
+        }
+        return settle(userId, intent, cart, user);
+      });
     },
     track(userId, { order_id }) { return { order: orderView(ownedOrder(userId, order_id)) }; },
     orders(userId) {

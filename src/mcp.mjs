@@ -27,9 +27,9 @@ const tools = {
     s.add, cartResult, 'add', { destructiveHint: true }],
   view_cart: ['Read the current cart, total, estimated delivery and active constraints.',
     s.empty, cartResult, 'view', { readOnlyHint: true }],
-  preview_order: ['Review cart total, address and ETA with the user. For a high-total second preview, pass the acknowledged prior_confirmation_id.',
+  preview_order: ['Review cart total, address and ETA with the user. Eval and Genie clients use prior_confirmation_id for a high-total second preview.',
     s.preview, previewResult, 'preview', { destructiveHint: false }],
-  place_order: ['Call only after explicit user approval of the corresponding preview. If a high-total acknowledgement is required, request the second preview and ask again.',
+  place_order: ['Call after explicit approval of the preview. Assistant tokens request a second approval in Genie’s Orders panel. On WEB_APPROVAL_REQUIRED, direct the user to Genie and retry this ID after they approve.',
     s.place, orderResult, 'place', { destructiveHint: true }],
   track_order: ['Read the status of an order in the current account.',
     s.orderId, orderResult, 'track', { readOnlyHint: true }],
@@ -52,7 +52,8 @@ export function mcpHandler(commerce, allowedOrigins) {
         description, inputSchema, outputSchema, annotations: { ...annotations, openWorldHint: false },
       }, async input => {
         try {
-          const result = commerce[method](request.auth.userId, input);
+          const channel = request.auth.scope === 'assistant' ? 'assistant' : 'direct';
+          const result = commerce[method](request.auth.userId, input, channel);
           return { structuredContent: result, content: [{ type: 'text', text: JSON.stringify(result) }] };
         } catch (error) {
           if (!(error instanceof Problem)) throw error;

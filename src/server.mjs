@@ -63,16 +63,26 @@ export function startServer({
     }
   }
 
-  const auth = (request, response, next) => {
+  const scopedAuth = (...scopes) => (request, _response, next) => {
     request.auth = users.authenticate(request.get('authorization'));
+    if (!scopes.includes(request.auth.scope)) {
+      throw new Problem('SCOPE_REQUIRED', 'This token does not have access to that action.', 403);
+    }
     throttle('api:' + request.auth.userId, 240);
     next();
   };
+  const auth = scopedAuth('web', 'eval');
+  const webAuth = scopedAuth('web');
+  const mcpAuth = scopedAuth('assistant', 'eval', 'genie');
   if (enableEval) {
     app.post('/api/eval/token', (request, response) => {
       throttle('eval:' + request.ip, 100);
       const { token } = users.evalUser(s.profile.parse(request.body));
       response.json({ token });
+    });
+    app.post('/api/auth/demo', (request, response) => {
+      throttle('demo:' + request.ip, 50);
+      response.json(users.demoUser(s.profile.parse(request.body)));
     });
   }
   app.post('/api/auth/signup', async (request, response) => {
@@ -87,11 +97,20 @@ export function startServer({
     users.logout(request.auth.token);
     response.status(204).end();
   });
+  app.post('/api/auth/assistant-tokens', webAuth, (request, response) => {
+    throttle('assistant-token:' + request.auth.userId, 10);
+    response.status(201).json(users.assistantSession(request.auth.userId));
+  });
+  app.delete('/api/auth/assistant-tokens', webAuth, (request, response) => {
+    users.revokeAssistants(request.auth.userId);
+    response.status(204).end();
+  });
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok', catalog: catalogSize }));
   app.get('/api/catalog', (_request, response) => response.json({ cities: Object.keys(s.cities), cuisines: cuisineNames, eval_enabled: enableEval }));
-  app.get('/api/profile', auth, (request, response) => response.json({ profile: users.profile(request.auth.userId) }));
-  app.put('/api/profile', auth, (request, response) => {
+  app.get('/api/profile', auth, (request, response) =>
+    response.json({ profile: users.profile(request.auth.userId), scope: request.auth.scope }));
+  app.put('/api/profile', webAuth, (request, response) => {
     if (busy.has(request.auth.userId)) throw new Problem('TURN_IN_PROGRESS', 'Wait for the current chat turn to finish.', 409);
     response.json({ profile: users.update(request.auth.userId, s.profile.parse(request.body)) });
   });
@@ -125,6 +144,8 @@ export function startServer({
   app.post('/api/orders/preview', auth, write(s.preview, 'preview'));
   app.post('/api/orders', auth, write(s.place, 'place', 201));
   app.get('/api/orders', auth, read(s.empty, 'orders'));
+  app.get('/api/orders/approvals', webAuth, read(s.empty, 'approvals'));
+  app.post('/api/orders/approvals/:confirmation_id', webAuth, write(s.decideApproval, 'decideApproval'));
   app.get('/api/orders/:order_id', auth, read(s.orderId, 'track'));
   app.post('/api/orders/:order_id/cancel', auth, write(s.orderId, 'cancel'));
 
@@ -176,8 +197,10 @@ export function startServer({
     throttle('chat:' + userId, 25);
     busy.add(userId);
     const emit = stream(response);
+    let genieToken;
     try {
-      const result = await agent(request.auth, message, emit);
+      genieToken = users.genieSession(userId).token;
+      const result = await agent({ userId, token: genieToken }, message, emit);
       const pieces = result.text.match(/(?:\S+\s*){1,5}/g) ?? [];
       for (const piece of pieces) {
         if (response.destroyed) break;
@@ -189,12 +212,13 @@ export function startServer({
       console.error('Genie turn failed', error);
       emit('failure', { message: 'Genie couldn’t complete this turn. View your cart or orders before retrying.' });
     } finally {
+      if (genieToken) users.logout(genieToken);
       busy.delete(userId);
       response.end();
     }
   });
 
-  app.all('/mcp', auth, (request, response) =>
+  app.all('/mcp', mcpAuth, (request, response) =>
     mcpHandler(service, [...originConfig, localUrl, localUrl.replace('127.0.0.1', 'localhost')])(request, response));
   app.use(express.static(publicDir, { maxAge: 0 }));
   app.use((_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }));

@@ -178,6 +178,97 @@ test('high spend requires separate acknowledgements for two previews', async () 
   });
 });
 
+test('zero spice survives search, cart validation and chat preview', async () => {
+  await withClient(veg, async (tool, bearer) => {
+    const { restaurants } = await tool('search_restaurants', { max_spice: 0, limit: 5 });
+    const candidates = restaurants.flatMap(restaurant => restaurant.matching_dishes);
+    assert.ok(candidates.length);
+    assert.ok(candidates.every(dish => dish.spice_level === 0));
+    const added = await tool('add_to_cart', { dish_id: candidates[0].id, constraints: { max_spice: 0 } });
+    assert.equal(added.cart.items[0].spice_level, 0);
+    await assert.rejects(tool('add_to_cart', { dish_id: 'D0001', mode: 'replace' }), { code: 'SPICE_CONFLICT' });
+    const reply = await turn(bearer, 'order something with spice level 0 under ₹300');
+    assert.equal(reply.kind, 'preview');
+    assert.equal(reply.preview.cart.items[0].spice_level, 0);
+  });
+});
+
+test('assistant tokens cannot edit profiles or self-confirm, and browser approval settles once', async () => {
+  const account = await api('/api/auth/signup', { method: 'POST',
+    body: { email: 'external@example.com', password: 'an external channel test password', profile: veg } });
+  const web = account.body.token;
+  const assistant = await api('/api/auth/assistant-tokens', { method: 'POST', token: web });
+  assert.equal(assistant.status, 201);
+  const agent = assistant.body.token;
+  for (const bearer of [agent, await token()]) {
+    assert.equal((await api('/api/profile', { token: bearer, method: 'PUT', body: { ...veg, diet: 'nonveg' } })).status, 403);
+    assert.equal((await api('/api/auth/assistant-tokens', { token: bearer, method: 'POST' })).status, 403);
+  }
+  assert.equal((await api('/api/chat', { token: agent, method: 'POST', body: { message: 'yes' } })).status, 403);
+  const unauthorizedMcp = await fetch(server.url + '/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + web } });
+  assert.equal(unauthorizedMcp.status, 403);
+
+  const client = await connectMcp(server.url + '/mcp', agent);
+  const tool = (...args) => callTool(client, ...args);
+  try {
+    await tool('add_to_cart', { dish_id: 'D0001' });
+    const { confirmation_id } = await tool('preview_order');
+    const path = '/api/orders/approvals/' + confirmation_id;
+    const decision = { decision: 'approve', stage: 1 };
+    assert.equal((await api('/api/orders', { token: web, method: 'POST', body: { confirmation_id } })).status, 409);
+    assert.deepEqual((await api('/api/orders/approvals', { token: web })).body.approvals, []);
+    await assert.rejects(tool('place_order', { confirmation_id }), { code: 'WEB_APPROVAL_REQUIRED' });
+    await assert.rejects(tool('place_order', { confirmation_id }), { code: 'WEB_APPROVAL_REQUIRED' });
+    assert.deepEqual((await api('/api/orders', { token: web })).body.orders, []);
+    assert.equal((await api('/api/orders/approvals', { token: web })).body.approvals[0].confirmation_id, confirmation_id);
+    assert.equal((await api(path, { token: agent, method: 'POST', body: decision })).status, 403);
+    const other = await api('/api/auth/demo', { method: 'POST', body: veg });
+    assert.equal((await api(path, { token: other.body.token, method: 'POST', body: decision })).status, 409);
+    const approvals = await Promise.all([api(path, { token: web, method: 'POST', body: decision }),
+      api(path, { token: web, method: 'POST', body: decision })]);
+    assert.equal(approvals[0].body.order.order_id, approvals[1].body.order.order_id);
+    const { order } = await tool('place_order', { confirmation_id });
+    assert.equal(order.order_id, approvals[0].body.order.order_id);
+    assert.equal((await api('/api/orders', { token: web })).body.orders.length, 1);
+    assert.equal((await api('/api/auth/assistant-tokens', { token: web, method: 'DELETE' })).status, 204);
+    await assert.rejects(tool('view_cart'));
+  } finally { await client.close(); }
+});
+
+test('external approval rejects stale requests and requires two distinct browser stages above ₹2,000', async () => {
+  const demo = await api('/api/auth/demo', { method: 'POST', body: { ...veg, budget: 3000 } });
+  const web = demo.body.token;
+  const { body: credential } = await api('/api/auth/assistant-tokens', { method: 'POST', token: web });
+  const client = await connectMcp(server.url + '/mcp', credential.token);
+  const tool = (...args) => callTool(client, ...args);
+  const queued = async () => {
+    const { confirmation_id } = await tool('preview_order');
+    await assert.rejects(tool('place_order', { confirmation_id }), { code: 'WEB_APPROVAL_REQUIRED' });
+    return confirmation_id;
+  };
+  const decide = (confirmation, stage, decision = 'approve') =>
+    api('/api/orders/approvals/' + confirmation, { token: web, method: 'POST', body: { stage, decision } });
+  try {
+    await tool('add_to_cart', { dish_id: 'D0001', quantity: 6 });
+    const expired = await queued();
+    now += 501;
+    assert.equal((await decide(expired, 1)).body.error.code, 'INVALID_CONFIRMATION');
+    const edited = await queued();
+    await tool('add_to_cart', { dish_id: 'D0001', quantity: 7, mode: 'set' });
+    assert.equal((await decide(edited, 1)).body.error.code, 'INVALID_CONFIRMATION');
+    const rejected = await queued();
+    assert.equal((await decide(rejected, 1, 'decline')).body.declined, true);
+    await assert.rejects(tool('place_order', { confirmation_id: rejected }), { code: 'APPROVAL_DECLINED' });
+    const current = await queued();
+    const acknowledged = await decide(current, 1);
+    assert.equal(acknowledged.body.approval.stage, 2);
+    assert.equal((await decide(current, 1)).body.error.code, 'APPROVAL_CHANGED');
+    assert.deepEqual((await api('/api/orders', { token: web })).body.orders, []);
+    await assert.rejects(tool('place_order', { confirmation_id: current }), { code: 'WEB_APPROVAL_REQUIRED' });
+    assert.equal((await decide(current, 2)).body.order.cart.total, 2401);
+  } finally { await client.close(); }
+});
+
 test('Genie preview, natural-language quantity, swap, explicit yes, live tracking', async () => {
   const bearer = await token({ ...veg, budget: 2000 });
   assert.equal((await turn(bearer, 'something nice')).kind, 'clarification');

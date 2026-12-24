@@ -21,7 +21,13 @@ Genie interprets common order and edit phrases and uses MCP for every commerce a
 
 Use Streamable HTTP at `/mcp` with the `Authorization: Bearer <token>` header. MCP Inspector and Cursor support custom headers.
 
+For a real account, sign in to Genie and open **My profile → Connect an external assistant**. Copy the seven-day token to the assistant. This token can use MCP commerce tools. Profile edits, token management and browser approvals require the web session.
+
+After the assistant previews the cart, calling `place_order` queues a request and returns `WEB_APPROVAL_REQUIRED`. The account holder can review the cart, address, price and ETA under **Orders**. For totals above ₹2,000, the browser asks for two separate approvals. The assistant can retry the original confirmation ID after approval to retrieve the order. A cart or profile change invalidates the request.
+
 `POST /api/eval/token` takes a JSON profile and returns `{"token":"..."}` for a new account. A test token lasts 24 hours. Diet values are `veg`, `jain`, `eggetarian` and `nonveg`. Budget defaults to ₹500. With city alone, ETA uses city-center coordinates.
+
+Eval tokens retain the direct MCP confirmation flow for the challenge and are isolated from real accounts.
 
 ```powershell
 $base = 'https://india-ai-open-twiggy-genie.onrender.com'
@@ -39,7 +45,7 @@ For a GUI client, select **Streamable HTTP**, use `https://india-ai-open-twiggy-
 | `add_to_cart` | `dish_id`, `quantity` and optional `constraints`. `mode: "set"` sets a quantity, with zero removing the line. `replace_dish_id` swaps a line atomically. `mode: "replace"` starts with a single dish. |
 | `view_cart` | Returns the itemized cart, total, ETA and revision. |
 | `preview_order` | Returns `confirmation_id`, expiry, address, cart and approval stage. |
-| `place_order` | Requires `confirmation_id` from the current preview. |
+| `place_order` | Requires `confirmation_id` from the current preview. For assistant tokens, requests browser approval and retrieves the result after approval. |
 | `track_order` | `order_id`. Returns the simulated status. |
 | `cancel_order` | `order_id`. Cancels while placed or accepted. |
 
@@ -53,6 +59,8 @@ For a high-total check, mint a token with a ₹3,000 budget and add six `D0001` 
 | --- | --- |
 | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout` | Sign up with a nested `profile` and email/password, start a session, or revoke its token. |
 | `GET /api/profile`, `PUT /api/profile` | Read or replace delivery preferences. |
+| `POST /api/auth/assistant-tokens`, `DELETE /api/auth/assistant-tokens` | Issue or revoke the account’s scoped MCP credentials. |
+| `GET /api/orders/approvals`, `POST /api/orders/approvals/:confirmation_id` | Review and decide external orders using a web session. |
 | `GET /api/restaurants`, `GET /api/restaurants/:restaurant_id/menu` | Search or browse a menu. |
 | `GET /api/cart`, `POST /api/cart/items` | Read or change the cart. |
 | `POST /api/orders/preview`, `POST /api/orders`, `GET /api/orders` | Preview, place or list orders. |

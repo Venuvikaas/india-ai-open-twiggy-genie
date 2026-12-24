@@ -14,6 +14,7 @@ const listedAvoid = new RegExp(String.raw`\b(?:no |without |avoid(?:ing)? |aller
 const suffixAvoid = /\b(peanuts?|groundnuts?|tree[ _-]?nuts?|nuts?|dairy|milk|gluten|wheat|soy(?:a)?|shellfish|eggs?|sesame)\s*[- ]\s*free\b/gi;
 const budgetPattern = /(?:\b(?:under|below|at most|up to|within a budget of|budget(?: of)?|max(?:imum)?)\s*₹?\s*(?:inr\s*)?|₹\s*)(\d[\d,]*)(?![\d,])(?:\s*(?:rupees?|rs\.?|inr))?\b(?!\s*(?:min|hour))/i;
 const etaPattern = /\b(?:(?:within|under|in|by|around|arrives? in|delivery in|at most)\s*)?(\d{1,3})\s*[- ]?\s*(?:minutes?|mins?(?![a-z]))\b/i;
+const zeroSpice = /\b(?:no spice|zero[- ]spice|spice(?: level)?\s*(?:(?:of|at)\s*|[:=]\s*)?0(?:\s*\/\s*5)?|bina mirch)\b/i;
 const cuisineAliases = [...cuisineNames.map(c => [c.toLowerCase(), c]), ['dessert', 'Desserts'], ['sweet', 'Desserts'], ['sweets', 'Desserts']];
 const generic = /\b(?:a|an|the|some|something|anything|food|dish|dishes|meal|lunch|dinner|breakfast|snack|snacks|nice|good|best|tasty|favourite|favorite|recommendation|recommendations|special|please|me|now|today|tonight|my|order|want|i|am|for|office|party|people|servings|portions|can|you|could|would|like|eat|hungry|chahiye|kuch|koi|khana|deliver|delivery|arrives|that|is|and|with|from)\b/g;
 const knownFood = /\b(?:dosa|idli|upma|biryani|paneer|fried rice|noodles|prawn|fish|chicken|mutton|thali|vada|dal|roti|naan|curry|chole|burger|pizza|paratha|chana|rice|salad|soup|samosa|sandwich|uttapam|kebab|tikka|cake|halwa|lassi|kulfi|ice cream|brownie|pav|chaat|manchurian|hakka|papdi|puri|rabri|rasmalai|kheer|momos|roll|poha|khichdi|pulao|chops|pakora|smoothie|dabeli|vadai|adai|cheesecake|sev|lemonade|shakes?|mousse|jalebi|ladoo|barfi|gulab jamun|payasam)\b/;
@@ -53,7 +54,8 @@ export function interpret(message) {
   if (/\bjain\b/.test(plain)) constraints.diet = 'jain';
   else if (/\b(?:eggetarian|eggitarian)\b/.test(plain)) constraints.diet = 'eggetarian';
   else if (/\b(?:vegetarian|veg|shakahari)\b/.test(plain) && !/\bnon veg\b/.test(plain)) constraints.diet = 'veg';
-  if (/\b(?:less spicy|not spicy|no spice|mild|low spice|kam teekha)\b/.test(plain)) constraints.max_spice = 2;
+  if (zeroSpice.test(raw)) constraints.max_spice = 0;
+  else if (/\b(?:less spicy|not spicy|mild|low spice|kam teekha)\b/.test(plain)) constraints.max_spice = 2;
   else if (/\b(?:spicy|hot|teekha|tikha)\b/.test(plain)) constraints.min_spice = 4;
   if (/\b(?:light|healthy)\b/.test(plain) && !constraints.min_spice) constraints.max_spice ??= 3;
 
@@ -71,7 +73,7 @@ export function interpret(message) {
   const cuisine = cuisineAliases.find(([name]) => (' ' + plain + ' ').includes(' ' + name + ' '))?.[1];
   const leading = raw.match(leadingQuantity);
   const quantity = asQuantity(raw.match(requestedQuantity)?.[1] ?? leading?.[1] ?? 'one');
-  let dish = raw.replace(restaurantMatch?.[0] ?? '\u0000', ' ')
+  let dish = raw.replace(restaurantMatch?.[0] ?? '\u0000', ' ').replace(zeroSpice, ' ')
     .replace(listedAvoid, ' ').replace(aliasPhrase, ' ').replace(suffixAvoid, ' ').replace(budgetPattern, ' ').replace(etaPattern, ' ')
     .replace(requestedQuantity, ' ').replace(leadingQuantity, ' ')
     .replace(/\b(?:i am|i'm|a|an)\s+(?=(?:veg(?:etarian)?|jain|eggetarian)\b)/g, ' ')

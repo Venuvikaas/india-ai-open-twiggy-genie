@@ -6,12 +6,15 @@ const nodes = Object.fromEntries([
   'account-submit', 'demo-button', 'logout-button', 'notice', 'orders-button',
   'order-panel', 'order-list', 'refresh-orders', 'new-chat', 'close-dialog',
   'orders-dialog', 'orders-history', 'orders-status', 'close-orders', 'refresh-history', 'orders-sign-in',
+  'approval-banner', 'review-approval', 'approval-list', 'assistant-access', 'assistant-url',
+  'create-assistant-token', 'revoke-assistant-tokens', 'assistant-credential', 'assistant-token', 'assistant-status',
 ].map(id => [id, byId(id)]));
 const defaultProfile = { city: 'Bengaluru', diet: 'veg', allergens: ['peanut'], budget: 500, address: '' };
 const dietLabels = { veg: 'Vegetarian', jain: 'Jain', eggetarian: 'Eggetarian', nonveg: 'Non-vegetarian' };
 const state = {
   token: sessionStorage.getItem('twiggy_session'), demo: sessionStorage.getItem('twiggy_demo') === '1',
   profile: null, cart: null, orders: new Map(), running: false, mode: 'login', evalEnabled: true,
+  scope: null, approvals: [],
 };
 const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 const statuses = { PLACED: 'Placed', ACCEPTED: 'Accepted', PREPARING: 'Preparing',
@@ -21,6 +24,7 @@ let activeWatch;
 let noticeTimer;
 let historyLoading = false;
 let historyError = '';
+let approvalInFlight = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -205,6 +209,66 @@ function rememberOrder(order, fromStream = false) {
     addMessage('assistant', 'Order update · ' + statuses[order.status] + '.');
   }
 }
+
+function renderApprovals() {
+  nodes['approval-banner'].hidden = state.approvals.length === 0;
+  nodes['approval-list'].hidden = state.approvals.length === 0;
+  nodes['approval-list'].replaceChildren();
+  for (const approval of state.approvals) {
+    const card = element('section', 'order-card');
+    card.append(element('h3', '', 'External order approval'),
+      element('p', '', approval.cart.restaurant.name),
+      element('p', '', approval.cart.items.map(item => item.quantity + ' × ' + item.name).join(', ')),
+      element('strong', '', rupees(approval.cart.total) + ' · About ' + approval.cart.eta_minutes + ' min'),
+      element('p', '', 'Deliver to ' + approval.delivery_address));
+    const highTotal = approval.cart.requires_extra_confirmation;
+    if (highTotal) card.append(element('p', '', 'Amount over ₹2,000 · Approval ' + approval.stage + ' of 2'));
+    const actions = element('div', 'preview-actions');
+    const approve = highTotal && approval.stage === 1 ? 'Acknowledge total' : 'Approve and place order';
+    actions.append(button(approve, 'primary-button', () => decideApproval(approval, 'approve')),
+      button('Decline', 'quiet-button', () => decideApproval(approval, 'decline')));
+    for (const action of actions.children) action.disabled = approvalInFlight;
+    card.append(actions);
+    nodes['approval-list'].append(card);
+  }
+}
+
+async function refreshApprovals() {
+  const token = state.token;
+  if (!token || state.scope !== 'web' || approvalInFlight) return;
+  const { approvals } = await json('/api/orders/approvals');
+  if (state.token !== token || approvalInFlight) return;
+  if (JSON.stringify(approvals) === JSON.stringify(state.approvals)) return;
+  state.approvals = approvals;
+  renderApprovals();
+}
+
+async function decideApproval(approval, decision) {
+  if (approvalInFlight) return;
+  approvalInFlight = true;
+  historyError = '';
+  renderApprovals();
+  renderOrders();
+  try {
+    const result = await json('/api/orders/approvals/' + encodeURIComponent(approval.confirmation_id), {
+      method: 'POST', body: { decision, stage: approval.stage },
+    });
+    state.approvals = result.approval ? [result.approval] : [];
+    if (result.order) {
+      rememberOrder(result.order);
+      watchOrder(result.order);
+      renderCart((await json('/api/cart')).cart);
+    }
+  } catch (error) {
+    historyError = error.message;
+  } finally {
+    approvalInFlight = false;
+    renderApprovals();
+    renderOrders();
+    await refreshApprovals().catch(() => {});
+  }
+}
+
 function watchOrder(order) {
   if (!order || ['DELIVERED', 'CANCELLED'].includes(order.status) || activeWatch?.id === order.order_id) return;
   activeWatch?.controller.abort();
@@ -242,7 +306,7 @@ async function refreshOrderHistory() {
   historyLoading = true;
   renderOrders();
   try {
-    await refreshOrders();
+    await Promise.all([refreshOrders(), refreshApprovals()]);
   } catch (error) {
     if (token === state.token) historyError = error.message;
   } finally {
@@ -251,13 +315,15 @@ async function refreshOrderHistory() {
   }
 }
 
-function setSession(token, { demo = false, profile = null } = {}) {
+function setSession(token, { demo = false, profile = null, scope = null } = {}) {
   activeWatch?.controller.abort();
   activeWatch = undefined;
   state.token = token;
   state.demo = demo;
   state.profile = profile;
+  state.scope = scope;
   state.orders.clear();
+  state.approvals = [];
   historyError = '';
   if (token) {
     sessionStorage.setItem('twiggy_session', token);
@@ -270,11 +336,12 @@ function setSession(token, { demo = false, profile = null } = {}) {
   renderProfile();
   renderCart(null);
   renderOrders();
+  renderApprovals();
 }
 
 async function demoSession(profile = defaultProfile) {
-  const { token } = await json('/api/eval/token', { method: 'POST', body: profile });
-  setSession(token, { demo: true, profile });
+  const result = await json('/api/auth/demo', { method: 'POST', body: profile });
+  setSession(result.token, { demo: true, profile: result.profile, scope: result.scope });
 }
 
 function showChat() {
@@ -377,6 +444,8 @@ function setDialog(mode) {
   nodes['profile-fields'].hidden = loggingIn;
   nodes['profile-fields'].disabled = loggingIn;
   nodes['logout-button'].hidden = !editing;
+  nodes['assistant-access'].hidden = !editing || state.scope !== 'web';
+  nodes['account-submit'].hidden = editing && state.scope !== 'web';
   nodes['demo-button'].hidden = editing || !state.evalEnabled;
   nodes['account-error'].textContent = '';
   nodes['account-submit'].textContent = editing ? 'Save profile' : nodes['dialog-title'].textContent;
@@ -422,6 +491,33 @@ nodes['profile-button'].addEventListener('click', async () => {
   setDialog(state.token ? 'profile' : 'signup');
 });
 nodes['close-dialog'].addEventListener('click', () => nodes['account-dialog'].close());
+nodes['account-dialog'].addEventListener('close', () => {
+  nodes['assistant-token'].value = '';
+  nodes['assistant-credential'].hidden = true;
+  nodes['assistant-status'].textContent = '';
+});
+nodes['assistant-url'].value = location.origin + '/mcp';
+nodes['create-assistant-token'].addEventListener('click', async event => {
+  const control = event.currentTarget;
+  control.disabled = true;
+  try {
+    const { token } = await json('/api/auth/assistant-tokens', { method: 'POST' });
+    nodes['assistant-token'].value = token;
+    nodes['assistant-credential'].hidden = false;
+    nodes['assistant-token'].select();
+    nodes['assistant-status'].textContent = 'Copy this token to your assistant. It expires in seven days.';
+  } catch (error) {
+    nodes['assistant-status'].textContent = error.message;
+  } finally { control.disabled = false; }
+});
+nodes['revoke-assistant-tokens'].addEventListener('click', async () => {
+  try {
+    await request('/api/auth/assistant-tokens', { method: 'DELETE' });
+    nodes['assistant-token'].value = '';
+    nodes['assistant-credential'].hidden = true;
+    nodes['assistant-status'].textContent = 'Assistant tokens revoked.';
+  } catch (error) { nodes['assistant-status'].textContent = error.message; }
+});
 nodes['auth-tabs'].addEventListener('click', event => {
   if (event.target.dataset.mode) setDialog(event.target.dataset.mode);
 });
@@ -452,7 +548,7 @@ nodes['account-form'].addEventListener('submit', async event => {
       const body = { email: data.get('email'), password: data.get('password'),
         ...(state.mode === 'signup' && { profile }) };
       const result = await json('/api/auth/' + state.mode, { method: 'POST', body });
-      setSession(result.token, { profile: result.profile });
+      setSession(result.token, { profile: result.profile, scope: result.scope });
       resetChat();
       renderCart((await json('/api/cart')).cart);
       await refreshOrders();
@@ -470,12 +566,15 @@ nodes['logout-button'].addEventListener('click', async () => {
     resetChat();
   } catch (error) { nodes['account-error'].textContent = error.message; }
 });
-nodes['orders-button'].addEventListener('click', () => {
+function openOrders() {
   historyError = '';
   nodes['orders-dialog'].showModal();
+  renderApprovals();
   renderOrders();
   void refreshOrderHistory();
-});
+}
+nodes['orders-button'].addEventListener('click', openOrders);
+nodes['review-approval'].addEventListener('click', openOrders);
 nodes['close-orders'].addEventListener('click', () => nodes['orders-dialog'].close());
 nodes['refresh-history'].addEventListener('click', refreshOrderHistory);
 nodes['orders-sign-in'].addEventListener('click', () => setDialog('login'));
@@ -495,10 +594,14 @@ async function initialize() {
     if (state.token) {
       const [profile, cart] = await Promise.all([json('/api/profile'), json('/api/cart')]);
       state.profile = profile.profile;
+      state.scope = profile.scope;
       renderProfile();
       renderCart(cart.cart);
-      await refreshOrders();
+      await Promise.all([refreshOrders(), refreshApprovals()]);
     }
   } catch (error) { showNotice(error.message); }
 }
 void initialize();
+setInterval(() => {
+  if (!document.hidden) void refreshApprovals().catch(() => {});
+}, 8000);

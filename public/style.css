@@ -122,6 +122,10 @@ dialog::backdrop { background: #0d211bc0; }
 .dialog-header h2 { font: 600 29px/1 Georgia, serif; }
 .dialog-actions { display: flex; align-items: center; gap: 6px; }
 #orders-sign-in { margin-top: 14px; }
+.approval-button { margin-top: 10px; }
+.assistant-access { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 13px; }
+.assistant-access p { margin: 6px 0 10px; color: var(--muted); }
+.assistant-access label { display: block; margin-bottom: 8px; }
 .icon-button { font-size: 23px; padding: 2px 9px; }
 .auth-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
 .auth-tabs [aria-pressed="true"] { background: #e7eee3; }
