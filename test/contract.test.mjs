@@ -13,7 +13,7 @@ let server;
 before(async () => {
   server = await startServer({
     port: 0, database: ':memory:', now: () => now, confirmationMs: 500,
-    statusStepMs: step, rateLimit: false, streamDelay: 0, enableEval: true,
+    statusStepMs: step, rateLimit: false, streamDelay: 0, enableEval: true, intentModel: null,
   });
 });
 after(async () => server.close());

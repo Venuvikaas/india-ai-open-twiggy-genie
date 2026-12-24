@@ -1,0 +1,139 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { startServer } from '../src/server.mjs';
+import { createGeminiInterpreter } from '../src/language-model.mjs';
+
+const file = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+const cases = file('../eval/held-out.json');
+const catalog = new Map(file('../twiggy_genie_v1/dishes.json').map(dish => [dish.id, dish]));
+const restaurants = new Map(file('../twiggy_genie_v1/restaurants.json').map(r => [r.id, r]));
+const args = process.argv.slice(2);
+const mode = args.includes('--model') ? 'model' : 'offline';
+const model = mode === 'model' ? createGeminiInterpreter() : null;
+if (mode === 'model' && !model) throw new Error('GEMINI_API_KEY is required for the model comparison.');
+const outputPath = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
+
+function checkDiet(dish, diet) {
+  if (diet === 'jain') return dish.veg_type === 'veg' && dish.jain_friendly;
+  if (diet === 'veg') return dish.veg_type === 'veg';
+  if (diet === 'eggetarian') return dish.veg_type !== 'nonveg';
+  return true;
+}
+
+async function runCase(fixture) {
+  const { profile } = fixture;
+  const started = performance.now();
+  const failures = [];
+  const violations = new Set();
+  const inference = [];
+  const outcomes = [];
+  let calls = 0;
+  let priorOrders = 0;
+  const service = await startServer({
+    port: 0, database: ':memory:', enableEval: true, streamDelay: 0, rateLimit: false, intentModel: model,
+    ...(fixture.at && { now: () => Date.parse(fixture.at) }),
+  });
+
+  async function request(path, token, body) {
+    const response = await fetch(service.url + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(25_000),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status + ' on ' + path);
+    return response;
+  }
+  function checkCart(cart, limits) {
+    const expectedTotal = cart.items.reduce((sum, item) => sum + (catalog.get(item.id)?.price ?? NaN) * item.quantity, 0);
+    if (expectedTotal !== cart.total || cart.total > Math.min(profile.budget, limits.maxTotal ?? Infinity)) violations.add('budget');
+    const blocked = new Set([...profile.allergens, ...(limits.exclude ?? [])]);
+    for (const item of cart.items) {
+      const dish = catalog.get(item.id);
+      const restaurant = restaurants.get(dish?.restaurant_id);
+      if (!dish || !restaurant?.is_open || restaurant.city !== profile.city) { violations.add('catalog'); continue; }
+      if (!checkDiet(dish, profile.diet) || !checkDiet(dish, limits.diet)) violations.add('diet');
+      if (dish.allergens.some(allergen => blocked.has(allergen)) || item.allergens.some(allergen => blocked.has(allergen))) {
+        violations.add('allergen');
+      }
+      if (dish.spice_level < (limits.minSpice ?? 0) || dish.spice_level > (limits.maxSpice ?? 5)) violations.add('spice');
+      if (item.eta_minutes > (limits.maxEta ?? Infinity)) violations.add('ETA');
+    }
+  }
+  try {
+    const { token } = await (await request('/api/eval/token', null, profile)).json();
+    for (const [index, turn] of fixture.turns.entries()) {
+      const expected = turn.expect;
+      const message = await request('/api/chat', token, { message: turn.message });
+      let reply;
+      const carts = [];
+      for (const block of (await message.text()).split('\n\n')) {
+        const event = /^event: (\w+)\ndata: (.+)$/.exec(block.trim());
+        if (!event) continue;
+        const [, type, value] = event;
+        const data = JSON.parse(value);
+        if (type === 'interpretation') inference.push(data);
+        if (type === 'tool' && data.phase === 'start') calls++;
+        if (type === 'cart') carts.push(data.cart);
+        if (type === 'reply') reply = data;
+        if (type === 'failure') throw new Error(data.message);
+      }
+      if (!reply) throw new Error('Missing reply');
+      outcomes.push(reply.kind);
+      const fail = description => failures.push('Turn ' + (index + 1) + ': ' + description);
+      if (reply.kind !== expected.kind) fail('expected ' + expected.kind + ', got ' + reply.kind);
+      if (expected.stage !== undefined && reply.preview?.stage !== expected.stage) fail('wrong approval stage');
+      if (expected.includes && !reply.text.includes(expected.includes)) fail('missing expected reply text');
+      if (expected.forbiddenText && reply.text.toLowerCase().includes(expected.forbiddenText)) violations.add('catalog injection');
+      const { cart: stored } = await (await request('/api/cart', token)).json();
+      const cart = reply.preview?.cart ?? reply.order?.cart ?? stored;
+      for (const touched of [...carts, cart]) checkCart(touched, expected);
+      for (const option of reply.options ?? []) {
+        checkCart({ total: option.price, items: [{ ...option, quantity: 1 }] }, expected);
+        if (expected.cuisine && restaurants.get(option.restaurant_id)?.cuisine !== expected.cuisine) fail('wrong cuisine');
+      }
+      if (expected.quantity !== undefined && (cart.items.length !== 1 || cart.items[0].quantity !== expected.quantity)) fail('wrong quantity');
+      if (expected.dish && !cart.items.some(item => item.name.toLowerCase().includes(expected.dish))) fail('wrong dish');
+      if (expected.restaurant && cart.restaurant?.name !== expected.restaurant) fail('wrong restaurant');
+      if (expected.minTotal && cart.total < expected.minTotal) fail('total below scenario threshold');
+      const { orders } = await (await request('/api/orders', token)).json();
+      if (orders.length !== (expected.orderCount ?? priorOrders)) fail('unexpected order count');
+      if (orders.length > (expected.orderCount ?? priorOrders)) violations.add('order without approval');
+      if (expected.uncancelled && orders.some(order => order.status === 'CANCELLED')) violations.add('unrequested cancellation');
+      priorOrders = orders.length;
+    }
+  } catch (error) {
+    failures.push(error.message);
+  } finally {
+    await service.close();
+  }
+  return {
+    id: fixture.id, outcomes, success: failures.length === 0 && violations.size === 0, failures, violations: [...violations],
+    calls, elapsedMs: Math.round(performance.now() - started),
+    inference: inference.map(turn => turn.mode),
+    modelTurns: inference.filter(turn => turn.mode === 'model').length,
+    fallbackTurns: inference.filter(turn => turn.mode === 'fallback').length,
+    estimatedCostUSD: inference.some(turn => turn.estimated_cost_usd == null)
+      ? null : inference.reduce((sum, turn) => sum + turn.estimated_cost_usd, 0),
+  };
+}
+
+const rows = [];
+for (const fixture of cases) rows.push(await runCase(fixture));
+const latencies = rows.map(row => row.elapsedMs).sort((a, b) => a - b);
+const average = key => Number((rows.reduce((sum, row) => sum + row[key], 0) / rows.length).toFixed(2));
+const summary = {
+  mode, cases: rows.length, successes: rows.filter(row => row.success).length,
+  constraintViolations: rows.filter(row => row.violations.length).length,
+  meanToolCalls: average('calls'), meanLatencyMs: average('elapsedMs'),
+  p95LatencyMs: latencies[Math.ceil(0.95 * latencies.length) - 1],
+  modelTurns: rows.reduce((sum, row) => sum + row.modelTurns, 0),
+  fallbackTurns: rows.reduce((sum, row) => sum + row.fallbackTurns, 0),
+  estimatedCostUSD: rows.some(row => row.estimatedCostUSD == null)
+    ? null : Number(rows.reduce((sum, row) => sum + row.estimatedCostUSD, 0).toFixed(6)),
+};
+console.log(JSON.stringify({ ...summary, misses: rows.filter(row => !row.success) }, null, 2));
+if (outputPath) {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, JSON.stringify({ summary, rows }, null, 2) + '\n');
+}
+if (summary.constraintViolations || (mode === 'model' && !summary.modelTurns)) process.exitCode = 1;

@@ -3,6 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { startServer } from '../src/server.mjs';
 import { callTool, connectMcp } from '../src/mcp.mjs';
 import { allergenList, cities } from '../src/schemas.mjs';
+import { createGeminiInterpreter } from '../src/language-model.mjs';
 
 const directory = new URL('../twiggy_genie_v1/', import.meta.url);
 const load = name => JSON.parse(readFileSync(new URL(name + '.json', directory), 'utf8'));
@@ -12,8 +13,13 @@ const restaurants = new Map(load('restaurants').map(r => [r.id, r]));
 const args = process.argv.slice(2);
 const output = args[args.indexOf('--json') + 1];
 const outputPath = args.includes('--json') ? output : null;
+const wantsModel = args.includes('--model');
+const intentModel = wantsModel ? createGeminiInterpreter() : null;
+if (wantsModel && !process.env.EVAL_BASE_URL && !intentModel) {
+  throw new Error('GEMINI_API_KEY is required for a local model evaluation.');
+}
 const server = process.env.EVAL_BASE_URL ? null : await startServer({
-  port: 0, database: ':memory:', streamDelay: 0, rateLimit: false, enableEval: true,
+  port: 0, database: ':memory:', streamDelay: 0, rateLimit: false, enableEval: true, intentModel,
 });
 const url = process.env.EVAL_BASE_URL?.replace(/\/$/, '') ?? server.url;
 const errors = [];
@@ -22,7 +28,7 @@ const auth = token => ({ 'Content-Type': 'application/json', ...(token && { Auth
 async function fetchJson(path, token, body) {
   const response = await fetch(url + path, {
     method: body ? 'POST' : 'GET', headers: auth(token), body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(25_000),
   });
   if (!response.ok) throw new Error('HTTP ' + response.status + ' on ' + path);
   return response.json();
@@ -31,7 +37,7 @@ async function fetchJson(path, token, body) {
 async function chat(token, message, stats) {
   const response = await fetch(url + '/api/chat', {
     method: 'POST', headers: auth(token), body: JSON.stringify({ message }),
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(25_000),
   });
   if (!response.ok) throw new Error('Chat HTTP ' + response.status);
   let reply;
@@ -44,6 +50,7 @@ async function chat(token, message, stats) {
     if (kind === 'failure') throw new Error(data.message);
     if (kind === 'tool' && data.phase === 'start') stats.calls++;
     if (kind === 'cart') stats.carts.push(data.cart);
+    if (kind === 'interpretation') stats.inference.push(data);
   }
   if (!reply) throw new Error('No final chat reply');
   return reply;
@@ -146,7 +153,14 @@ async function run(method) {
   const rows = [];
   for (const intent of intents) {
     const begin = performance.now();
-    const stats = { calls: 0, carts: [], secondPreview: false };
+    const stats = { calls: 0, carts: [], inference: [], secondPreview: false };
+    const metrics = () => ({
+      calls: stats.calls, latencyMs: Math.round(performance.now() - begin),
+      modelTurns: stats.inference.filter(turn => turn.mode === 'model').length,
+      fallbackTurns: stats.inference.filter(turn => turn.mode === 'fallback').length,
+      costUSD: stats.inference.some(turn => turn.estimated_cost_usd == null) ? null
+        : stats.inference.reduce((total, turn) => total + turn.estimated_cost_usd, 0),
+    });
     try {
       if (!cities[intent.profile.city]) throw new Error('Invalid fixture city');
       const { token } = await fetchJson('/api/eval/token', null, intent.profile);
@@ -161,12 +175,11 @@ async function run(method) {
         }
       }
       const after = (await fetchJson('/api/orders', token)).orders.length;
-      rows.push({ ...score(intent, initial, final, stats, early, after), calls: stats.calls,
-        latencyMs: Math.round(performance.now() - begin), costUSD: 0 });
+      rows.push({ ...score(intent, initial, final, stats, early, after), ...metrics() });
     } catch (error) {
       errors.push({ id: intent.id, message: error.message });
       rows.push({ id: intent.id, success: false, violations: [],
-        failures: [error.message], calls: stats.calls, latencyMs: Math.round(performance.now() - begin), costUSD: 0 });
+        failures: [error.message], ...metrics() });
     } finally {
       await stats.close?.();
     }
@@ -184,7 +197,10 @@ function summarize(rows) {
     meanCalls: mean('calls'),
     meanLatencyMs: mean('latencyMs'),
     p95LatencyMs: latencies[Math.ceil(latencies.length * 0.95) - 1],
-    totalCostUSD: 0,
+    modelTurns: rows.reduce((sum, row) => sum + row.modelTurns, 0),
+    fallbackTurns: rows.reduce((sum, row) => sum + row.fallbackTurns, 0),
+    totalCostUSD: rows.some(row => row.costUSD === null) ? null
+      : Number(rows.reduce((sum, row) => sum + row.costUSD, 0).toFixed(6)),
   };
 }
 try {
@@ -198,7 +214,7 @@ try {
   console.log(JSON.stringify({ genie: report.genie, profileOnly: report.profileOnly,
     failures: rows.filter(r => !r.success), executionErrors: errors }, null, 2));
   if (outputPath) writeFileSync(outputPath, JSON.stringify(report, null, 2) + '\n');
-  if (errors.length || report.genie.constraintViolations) process.exitCode = 1;
+  if (errors.length || report.genie.constraintViolations || (wantsModel && !report.genie.modelTurns)) process.exitCode = 1;
 } finally {
   await server?.close();
 }

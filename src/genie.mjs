@@ -1,5 +1,5 @@
 import { normalize } from './commerce.mjs';
-import { interpret } from './intent.mjs';
+import { planTurn, tightenRestrictions } from './intent-gate.mjs';
 import { callTool, connectMcp } from './mcp.mjs';
 import { Problem } from './store.mjs';
 
@@ -11,12 +11,15 @@ const textAdvice = 'What would help me narrow it down: a dish, a cuisine, a budg
 const clarification = text => ({ kind: 'clarification', text });
 const refusal = text => ({ kind: 'refusal', text });
 
-export function genie(store, endpoint) {
+export function genie(store, endpoint, { model, now }) {
   const { db } = store;
   return async ({ userId, token }, message, emit) => {
     const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
     const state = row ? JSON.parse(row.state) : {};
-    const plan = interpret(message);
+    const plan = await planTurn(message, { model, now: now(), previous: state.restrictions, emit });
+    state.restrictions = plan.protectedPreferences;
+    if (plan.language) state.language = plan.language;
+    const inHinglish = state.language === 'hinglish';
     let client;
     async function tool(name, args = {}) {
       const start = performance.now();
@@ -45,10 +48,13 @@ export function genie(store, endpoint) {
       const spend = result.cart.requires_extra_confirmation && result.confirmation_stage === 1
         ? ' This total exceeds ₹2,000 and requires two approvals.'
         : result.confirmation_stage === 2 ? ' This is the final approval for a total above ₹2,000.' : '';
+      const firstHighApproval = result.confirmation_stage === 1 && Boolean(spend);
+      const consent = inHinglish
+        ? (firstHighApproval ? ' Total approve karne ke liye “haan” boliye.' : ' Order place karne ke liye “haan” boliye.')
+        : ' Say “yes” to ' + (firstHighApproval ? 'acknowledge this total.' : 'place the order.');
       return {
         kind: 'preview',
-        text: summary(result.cart) + '. Delivery to ' + result.delivery_address + '.' + spend
-          + ' Say “yes” to ' + (result.confirmation_stage === 1 && spend ? 'acknowledge this total.' : 'place the order.'),
+        text: summary(result.cart) + '. Delivery to ' + result.delivery_address + '.' + spend + consent,
         preview: {
           cart: result.cart, stage: result.confirmation_stage,
           delivery_address: result.delivery_address, expires_at: result.expires_at,
@@ -63,8 +69,10 @@ export function genie(store, endpoint) {
       try {
         const { order } = await tool('place_order', { confirmation_id });
         state.lastOrder = order.order_id;
+        state.restrictions = {};
+        state.options = null;
         await tool('view_cart');
-        return { kind: 'ordered', text: 'Order placed. ' + summary(order.cart) + '.', order };
+        return { kind: 'ordered', text: (inHinglish ? 'Order place ho gaya. ' : 'Order placed. ') + summary(order.cart) + '.', order };
       } catch (error) {
         if (error.code === 'HIGH_TOTAL_CONFIRMATION_REQUIRED') return makePreview(confirmation_id);
         if (error.code === 'INVALID_CONFIRMATION') {
@@ -77,7 +85,7 @@ export function genie(store, endpoint) {
     }
 
     async function discover(request, edit = {}) {
-      const { dish_query, cuisine, restaurant_name, quantity, constraints, sort } = request;
+      const { dish_query, cuisine, restaurant_name, city, quantity, constraints, sort } = request;
       if (!dish_query && !cuisine && !restaurant_name && !Object.keys(constraints).length) {
         return clarification(textAdvice);
       }
@@ -85,6 +93,7 @@ export function genie(store, endpoint) {
         ...(dish_query ? { dish_query } : {}),
         ...(restaurant_name ? { restaurant_name } : {}),
         ...(cuisine ? { cuisine } : {}),
+        ...(city ? { city } : {}),
         ...constraints,
         quantity, sort,
       };
@@ -98,7 +107,8 @@ export function genie(store, endpoint) {
       if (request.browse) {
         return {
           kind: 'options', options: state.options,
-          text: state.options.map((dish, i) => (i + 1) + '. ' + dish.name + ' from ' + dish.restaurant + ' · '
+          text: (request.meal ? 'Options for ' + request.meal + ' in your delivery city.\n' : '')
+            + state.options.map((dish, i) => (i + 1) + '. ' + dish.name + ' from ' + dish.restaurant + ' · '
             + rupees(dish.price * quantity) + ' · ' + dish.eta_minutes + ' min').join('\n')
             + '\nWhich option would you like to add?',
         };
@@ -123,9 +133,8 @@ export function genie(store, endpoint) {
       if (matches.length !== 1) return clarification('Which item in your cart should I change?');
       const item = matches[0];
       if (edit.action === 'swap') {
-        const lessSpicy = /\bless spicy\b/i.test(message);
-        const constraints = { ...cart.constraints, ...edit.replacement.constraints, ...edit.constraints };
-        if (lessSpicy) {
+        const constraints = tightenRestrictions(cart.constraints, edit.replacement.constraints, edit.constraints);
+        if (edit.less_spicy) {
           if (item.spice_level === 0) return refusal(item.name + ' is already at the mildest spice level.');
           constraints.min_spice = 0;
           constraints.max_spice = Math.min(constraints.max_spice ?? 5, item.spice_level - 1);
@@ -142,6 +151,14 @@ export function genie(store, endpoint) {
 
     async function run() {
       switch (plan.action) {
+        case 'clarify':
+          state.pending = null;
+          state.options = null;
+          return clarification(plan.text ?? (inHinglish ? 'Aapko kaunsi dish, cuisine ya budget chahiye?' : textAdvice));
+        case 'refuse':
+          state.pending = null;
+          state.options = null;
+          return refusal(plan.text);
         case 'confirm': return confirm();
         case 'decline':
           state.pending = null;
@@ -167,7 +184,8 @@ export function genie(store, endpoint) {
           state.pending = null;
           const option = state.options?.[plan.index - 1];
           if (!option) return clarification('Which dish or cuisine should I look for?');
-          await tool('add_to_cart', { dish_id: option.id, mode: 'replace', ...state.request });
+          await tool('add_to_cart', { dish_id: option.id, mode: 'replace', ...state.request,
+            constraints: tightenRestrictions(state.request.constraints, plan.constraints) });
           return makePreview();
         }
         default:

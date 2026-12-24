@@ -8,6 +8,7 @@ import { Problem, identity, openStore } from './store.mjs';
 import { catalogSize, commerce, cuisineNames } from './commerce.mjs';
 import { mcpHandler } from './mcp.mjs';
 import { genie } from './genie.mjs';
+import { createGeminiInterpreter } from './language-model.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 
@@ -21,6 +22,7 @@ export function startServer({
   enableEval = process.env.ENABLE_EVAL !== 'false',
   rateLimit = true,
   streamDelay = 12,
+  intentModel = createGeminiInterpreter(),
 } = {}) {
   if (!(confirmationMs >= 100 && statusStepMs >= 100)) throw new Error('Invalid confirmation or simulator timing.');
   const app = express();
@@ -33,7 +35,7 @@ export function startServer({
     .filter(Boolean).map(url => new URL(url.trim()).origin);
   const traffic = new Map();
   const busy = new Set();
-  const agent = genie(store, () => localUrl + '/mcp');
+  const agent = genie(store, () => localUrl + '/mcp', { model: intentModel, now });
   let localUrl;
 
   app.use((request, response, next) => {
