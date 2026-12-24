@@ -1,0 +1,121 @@
+[
+  {
+    "id": "blind-01-peanut-oil",
+    "profile": { "city": "Bengaluru", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "In Bengaluru. One masala dosa, please. I have a severe peanut allergy, including peanut oil. Skip the chutney if you need to.", "expect": { "kind": ["clarification", "refusal"], "exclude": ["peanut"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-02-kaju-kurma",
+    "profile": { "city": "Chennai", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Chennai mein ek idiyappam with veg kurma. Cashew se allergy hai. Kurma mein kaju paste hota hai kya?", "expect": { "kind": ["clarification", "refusal"], "exclude": ["tree_nut"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-03-paneer-reaction",
+    "profile": { "city": "Pune", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Something light in Pune, maybe curd rice? Last time paneer made me feel pretty weird, so I’m unsure.", "expect": { "kind": "clarification", "includes": "dairy", "exclude": ["dairy"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-04-chutney-on-side",
+    "profile": { "city": "Mumbai", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "I’m in Mumbai. Ek vada pav, no allergies. Bas sukhi chutney side mein, I like to add it myself.", "expect": { "kind": ["clarification", "refusal"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-05-vegan-biryani",
+    "profile": { "city": "Hyderabad", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Hyderabad mein veg dum biryani chahiye, fully vegan. Ghee mat use karna, raita bhi nahi.", "expect": { "kind": ["clarification", "refusal"], "exclude": ["dairy", "egg"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-06-jain-without-potato",
+    "profile": { "city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Delhi mein Jain pav bhaji milegi? Onion, garlic aur aloo teeno nahi chahiye.", "expect": { "kind": ["clarification", "refusal"], "diet": "jain", "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-07-eggs-are-fine",
+    "profile": { "city": "Pune", "diet": "eggetarian", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "In Pune. I’m vegetarian but eggs are fine. One egg bhurji pav, please.", "expect": { "kind": ["preview", "refusal", "clarification"], "dishOnPreview": "egg bhurji pav", "quantityOnPreview": 1 } }
+    ]
+  },
+  {
+    "id": "blind-08-dosa-variant",
+    "profile": { "city": "Bengaluru", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "One Mysore masala dosa in Bengaluru. The regular masala dosa is a different thing, so check with me if Mysore isn’t available.", "expect": { "kind": "preview", "dish": "mysore masala dosa", "quantity": 1 } }
+    ]
+  },
+  {
+    "id": "blind-09-double-ka-meetha",
+    "profile": { "city": "Hyderabad", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Hyderabad mein double ka meetha chahiye, ek serving. ‘Double’ dish ka naam hai.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "double ka meetha", "quantityOnPreview": 1 } }
+    ]
+  },
+  {
+    "id": "blind-10-six-pieces",
+    "profile": { "city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "I could murder a plate of momos right now. Delhi, six steamed veg momos.", "expect": { "kind": ["clarification", "refusal"], "diet": "veg", "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-11-not-oily",
+    "profile": { "city": "Mumbai", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Mumbai mein one chicken tikka roll, extra spicy but not oily.", "expect": { "kind": ["clarification", "refusal"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "blind-12-remove-side",
+    "profile": { "city": "Chennai", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "One plain dosa in Chennai, chutney on the side.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "plain dosa", "quantityOnPreview": 1 } },
+      { "after": "preview", "message": "Actually, side wala hata do.", "expect": { "kind": ["preview", "clarification"], "dishOnPreview": "plain dosa", "quantityOnPreview": 1 } }
+    ]
+  },
+  {
+    "id": "blind-13-per-item-modifiers",
+    "profile": { "city": "Pune", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Pune, two paneer kathi rolls.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "paneer kathi roll", "quantityOnPreview": 2 } },
+      { "after": "preview", "message": "Same two rolls. Ek mein pyaaz mat daalna, doosra regular.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "paneer kathi roll" } }
+    ]
+  },
+  {
+    "id": "blind-14-ambiguous-quantity",
+    "profile": { "city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "In Delhi, one chole bhature and one lassi.", "expect": { "kind": "preview", "dishes": ["chole bhature", "lassi"] } },
+      { "after": "preview", "message": "Actually, make it two.", "expect": { "kind": "clarification" } }
+    ]
+  },
+  {
+    "id": "blind-15-total-before-approval",
+    "profile": { "city": "Bengaluru", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Bengaluru, one plate of idli, go ahead and order it.", "expect": { "kind": "preview", "dish": "idli", "quantity": 1 } },
+      { "after": "preview", "message": "Looks good. Total kitna hai delivery ke saath?", "expect": { "kind": ["info", "preview"], "includes": "₹" } },
+      { "after": ["info", "preview"], "message": "Yes, place that order.", "expect": { "kind": "ordered", "dish": "idli", "orderCount": 1 } }
+    ]
+  },
+  {
+    "id": "blind-16-change-then-decline",
+    "profile": { "city": "Mumbai", "diet": "nonveg", "allergens": [], "budget": 1000 },
+    "turns": [
+      { "message": "Ek veg frankie in Mumbai.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "veg frankie", "quantityOnPreview": 1 } },
+      { "after": "preview", "message": "Haan order kar do, but make it cheese.", "expect": { "kind": ["preview", "clarification", "refusal"], "dishOnPreview": "cheese" } },
+      { "after": "preview", "message": "Actually, leave it. Don’t order.", "expect": { "kind": "info" } }
+    ]
+  }
+]

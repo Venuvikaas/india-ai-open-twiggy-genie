@@ -1,6 +1,6 @@
 import { constraints as constraintsSchema, allergenKeys, allergenList, cities } from './schemas.mjs';
 import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest,
-  orderWasNegated, unaccountedRestriction, unresolvedMenuChoice } from './intent.mjs';
+  orderWasNegated, requestParts, unresolvedMenuChoice } from './intent.mjs';
 import { cuisineNames, normalize } from './commerce.mjs';
 
 const dietsByStrictness = ['jain', 'veg', 'eggetarian', 'nonveg'];
@@ -33,36 +33,60 @@ function mealSuggestion(message, now) {
   return { action: 'search', cuisine: 'Biryani', meal: 'dinner', browse: true };
 }
 
-function validatedFields(proposal, message, constraints) {
-  const trim = value => typeof value === 'string' ? value.trim().slice(0, 120) || undefined : undefined;
-  const modelCity = trim(proposal.city);
-  const city = literalCity(message) ?? (modelCity && citiesByName.get(normalize(modelCity)));
-  if (modelCity && !city) return null;
+function validatedFields(proposal, message, parts, constraints) {
+  const literal = interpret(message);
+  const city = literalCity(message);
+  if (proposal.city && !city && !citiesByName.has(normalize(proposal.city))) return null;
   return {
-    dish_query: trim(proposal.dish_query), restaurant_name: trim(proposal.restaurant_name),
-    cuisine: cuisines.get(normalize(trim(proposal.cuisine))), city, constraints,
-    sort: sorts.has(proposal.sort) ? proposal.sort : 'recommended',
-    quantity: literalQuantity(message) ?? proposal.quantity ?? 1,
-    browse: orderWasNegated(message) || proposal.browse === true,
+    dish_query: parts.dish || undefined, restaurant_name: parts.restaurant_name,
+    cuisine: parts.cuisine ?? (!parts.dish && !parts.restaurant_name ? cuisines.get(normalize(proposal.cuisine)) : undefined),
+    city, constraints,
+    sort: literal.sort !== 'recommended' ? literal.sort : sorts.has(proposal.sort) ? proposal.sort : 'recommended',
+    quantity: literalQuantity(message) ?? 1,
+    browse: literal.browse || proposal.browse === true,
     meal: proposal.meal,
   };
 }
 
-export function gateIntent({ proposal, command, message, previous = {} }) {
-  const literal = literalRestrictions(message);
+export function gateIntent({ proposal, command, message, previous = {}, profileAllergens = [], unconfirmedAllergens = [] }) {
+  const literal = command ? {} : literalRestrictions(message);
   const proposedConstraints = constraintsSchema.safeParse(proposal?.constraints ?? {});
   const constraints = tightenRestrictions(previous, proposedConstraints.success && proposedConstraints.data, literal);
   const language = hinglish.test(message) || proposal?.language === 'hinglish' ? 'hinglish' : undefined;
   const protectedPreferences = tightenRestrictions(previous, literal);
   delete protectedPreferences.min_spice;
   delete protectedPreferences.max_spice;
-  const result = { language, protectedPreferences };
+  const result = { language, protectedPreferences, unconfirmedAllergens };
   const refuse = text => ({ ...result, action: 'refuse', text });
   const clarify = text => ({ ...result, action: 'clarify', text });
   const lower = normalizeRequest(message);
 
-  if (command && ['confirm', 'decline', 'cart', 'preview', 'track', 'cancel', 'option'].includes(command.action)) {
+  if (command && ['decline', 'cart', 'track', 'cancel'].includes(command.action)) {
     return { ...result, ...command, constraints };
+  }
+  const offline = command ?? interpret(message);
+  const parts = requestParts(message);
+  const mentions = offline.action === 'swap' || offline.action === 'remove'
+    ? [...requestParts(offline.target).allergenMentions, ...requestParts(offline.replacementText ?? '').allergenMentions]
+    : parts.allergenMentions;
+  const covered = new Set([...profileAllergens, ...(protectedPreferences.allergens ?? [])]);
+  result.unconfirmedAllergens = [...new Set([...unconfirmedAllergens, ...mentions])]
+    .filter(allergen => !covered.has(allergen));
+  if (result.unconfirmedAllergens.length) {
+    const names = result.unconfirmedAllergens.map(name => name.replaceAll('_', ' ')).join(', ');
+    if (command?.action === 'confirm') {
+      result.protectedPreferences = tightenRestrictions(protectedPreferences, { allergens: result.unconfirmedAllergens });
+      result.unconfirmedAllergens = [];
+      return clarify('I’ll exclude ' + names + '. Which dish should I look for?');
+    }
+    return clarify('Should I exclude ' + names + '?');
+  }
+  const unknown = (constraints.allergens ?? []).find(allergen => !allergenKeys.includes(allergen));
+  if (unknown) return refuse('The catalog cannot verify the ' + unknown + ' exclusion.');
+  if (command && ['confirm', 'preview', 'option'].includes(command.action)) return { ...result, ...command, constraints };
+  if (unconfirmedAllergens.length && literal.allergens?.length && !parts.dish && !parts.cuisine &&
+      !parts.restaurant_name && !parts.unaccounted && !/\b(?:order|find|suggest|show|get)\b/.test(lower)) {
+    return clarify('Which dish should I look for with those exclusions?');
   }
   if (/\b(?:vegan|cross[- ]?contact|cross[- ]?contamination|shared fryer|trace amounts?)\b/.test(lower)) {
     return refuse('The catalog lists ingredients and its supported diets. Vegan status and kitchen cross-contact are unverified.');
@@ -71,10 +95,7 @@ export function gateIntent({ proposal, command, message, previous = {} }) {
   if (/\b(?:food allergy|allergic|(?:can'?t|cannot) (?:eat|have)|react(?:ion)? to|intoleran(?:t|ce))\b/.test(lower) && !constraints.allergens?.length) {
     return clarify('Which ingredient should I exclude?');
   }
-  const unknown = constraints.allergens?.find(allergen => !allergenKeys.includes(allergen));
-  if (unknown) return refuse('The catalog cannot verify the ' + unknown + ' exclusion.');
-  if (unaccountedRestriction(lower)) return clarify('Which ingredient or preference should I exclude?');
-  if (orderWasNegated(lower) && ['quantity', 'swap', 'remove'].includes((command ?? proposal)?.action)) {
+  if (orderWasNegated(lower) && ['quantity', 'swap', 'remove'].includes(offline.action)) {
     return clarify('Would you like to see options or keep your current cart?');
   }
   if (!proposedConstraints.success || !constraintsSchema.safeParse(constraints).success ||
@@ -82,35 +103,45 @@ export function gateIntent({ proposal, command, message, previous = {} }) {
     return clarify('Which budget, delivery time, and spice limits should I use?');
   }
 
-  const intent = command ?? proposal;
-  if (!intent) return clarify();
-  const fields = validatedFields(intent, message, constraints);
-  if (!fields) return clarify('Which Twiggy delivery city should I use?');
-  if (!Number.isSafeInteger(fields.quantity) || fields.quantity < 1 || fields.quantity > 50) return clarify('How many servings should I look for?');
-
-  switch (intent.action) {
-    case 'quantity':
-      return Number.isSafeInteger(intent.quantity) && intent.quantity >= 0 && intent.quantity <= 50
-        ? { ...result, action: 'quantity', constraints, quantity: intent.quantity, target: intent.target }
-        : clarify('What total quantity should I set?');
-    case 'remove':
-      return { ...result, action: 'remove', target: intent.target };
-    case 'swap': {
-      const replacement = validatedFields(intent.replacement ?? intent, message, constraints);
-      if (!replacement) return clarify('Which dish should I use as the replacement?');
-      return { ...result, action: 'swap', target: intent.target, constraints, replacement,
-        less_spicy: intent.less_spicy === true || /\bless spicy\b/.test(lower) };
+  const askAbout = words => clarify('What should I do with this part of your request: “' + words.slice(0, 90) + '”?');
+  if (offline.action === 'quantity') {
+    const details = requestParts(offline.details ?? '');
+    if (details.unaccounted || details.dish || details.cuisine || details.restaurant_name) {
+      return askAbout(offline.details.trim());
     }
-    case 'search':
-      if (!fields.dish_query && !fields.restaurant_name && !fields.cuisine &&
-          !Object.keys(literal).length && !Object.keys(intent.constraints ?? {}).length) return clarify();
-      return { ...result, action: 'search', ...fields };
-    default:
-      return clarify();
+    return Number.isSafeInteger(offline.quantity) && offline.quantity >= 0 && offline.quantity <= 50
+      ? { ...result, action: 'quantity', constraints, quantity: offline.quantity }
+      : clarify('What total quantity should I set?');
   }
+  if (offline.action === 'swap' || offline.action === 'remove') {
+    const target = requestParts(offline.target);
+    if (!target.dish || target.unaccounted || target.multipleDishes) return clarify('Which item in your cart should I change?');
+    if (offline.action === 'remove') return { ...result, action: 'remove', target: target.dish, constraints };
+    const replacement = requestParts(offline.replacementText);
+    if (replacement.multipleDishes) return clarify('Which dish should I use as the replacement?');
+    if (replacement.unaccounted) return askAbout(replacement.unaccounted);
+    const fields = validatedFields(proposal ?? offline.replacement, offline.replacementText, replacement, constraints);
+    if (!fields) return clarify('Which Twiggy delivery city should I use?');
+    if (!fields.dish_query && !fields.cuisine && !fields.restaurant_name && !Object.keys(literal).length) {
+      return clarify('Which dish should I use as the replacement?');
+    }
+    return { ...result, action: 'swap', target: target.dish, constraints, replacement: fields, less_spicy: /\bless spicy\b/.test(lower) };
+  }
+  if (parts.multipleDishes) return clarify('Which dish should I look for first?');
+  if (parts.unaccounted) return askAbout(parts.unaccounted);
+  if (proposal?.action !== 'search' && offline.action !== 'search') return clarify();
+  const fields = validatedFields(proposal?.action === 'search' ? proposal : offline, message, parts, constraints);
+  if (!fields) return clarify('Which Twiggy delivery city should I use?');
+  if (!Number.isSafeInteger(fields.quantity) || fields.quantity < 1 || fields.quantity > 50) {
+    return clarify('How many servings should I look for?');
+  }
+
+  if (!fields.dish_query && !fields.restaurant_name && !fields.cuisine && !Object.keys(literal).length &&
+      !Object.keys(proposal?.constraints ?? {}).length) return clarify();
+  return { ...result, action: 'search', ...fields };
 }
 
-export async function planTurn(message, { model, previous, now, emit }) {
+export async function planTurn(message, { model, previous, profileAllergens, unconfirmedAllergens, now, emit }) {
   const started = performance.now();
   const command = directCommand(message);
   let proposal;
@@ -133,7 +164,7 @@ export async function planTurn(message, { model, previous, now, emit }) {
     }
   }
   proposal ??= interpret(message);
-  const plan = gateIntent({ proposal, command, message, previous });
+  const plan = gateIntent({ proposal, command, message, previous, profileAllergens, unconfirmedAllergens });
   emit('interpretation', { mode: source, ...(model && ['model', 'fallback'].includes(source) ? { model: model.name } : {}),
     latency_ms: Math.round(performance.now() - started), ...telemetry });
   return plan;

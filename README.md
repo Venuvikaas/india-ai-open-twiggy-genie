@@ -85,6 +85,7 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 npm test
 npm run eval -- --baseline
 npm run eval:held-out
+npm run eval:held-out -- --blind
 ```
 
 Add `--json .var/eval.json` after creating `.var` to save the per-intent report. The eval starts an isolated service and exercises HTTP chat, the MCP transport, explicit approval and order history. Set `EVAL_BASE_URL` to run against a deployed server with test-token minting enabled. Latency includes token creation, requests and approvals. Inference cost excludes infrastructure.
@@ -93,18 +94,21 @@ Add `--json .var/eval.json` after creating `.var` to save the per-intent report.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Genie offline | 40 | 34/40 | 0 | 2.67 | 89 ms | 142 ms | $0 |
 | Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 122 ms | $0 |
-| Held-out offline, first run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
-| Same held-out cases, regression rerun | 25 | 25/25 | 0 | 2.76 | 95 ms | 192 ms | $0 |
+| Original 25 cases, first offline run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
+| Original 25 cases, regression rerun after fixes | 25 | 25/25 | 0 | 2.76 | 95 ms | 192 ms | $0 |
+| Blind cases, first offline run | 16 | 10/16 | 0 | 0.00 | 185 ms | 1,091 ms | $0 |
 
 The baseline chooses the highest-ranked profile-compatible item and asks for approval. Constraint violations count cases with at least one mismatch against the fixture profile, dish metadata, totals, requested ETA or spice.
 
 Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani at an open restaurant for case 5. The catalog has no Spice House 7 for case 6. Delhi and Pune have no Chicken Biryani for cases 15 and 29. Mumbai and Hyderabad have no dish at or below ₹150 at a dessert restaurant for cases 20 and 34. All six returned refusals with no order. Separate contract tests exercise a ₹2,058 cart and an actual catalog record containing injected text.
 
-The [25 held-out cases](eval/held-out.json) were frozen at commit `9941bc4` before the first run. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The rerun uses the same fixtures after targeted fixes. [Per-case first run, rerun and challenge results](eval/results.json)
+The original 25 cases scored **23/25 on the first run**. Codex helped design these cases, which were committed with the gate at `9941bc4`. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The **25/25** result is a regression rerun after targeted fixes. [Original fixtures](eval/held-out.json) · [Historical results](eval/results.json)
 
-Separate gate regressions verify that “don’t order anything with dairy, show me dessert” stays read-only and excludes dairy, and that “lunch under 300, peanut allergy” enforces both restrictions.
+A separate Codex reviewer received the product brief without access to the repository, implementation, or earlier evals. It authored the 16 blind prompts and intended outcomes. The implementation agent translated those outcomes into executable assertions before the first run. This is an AI-authored blind set. Preparation requests that the catalog cannot verify can pass by asking or refusing without changing the cart. Genie clarified on all 16 cases. Three expected an initial preview, and a total of seven follow-up turns were skipped because their prerequisite preview or reply was missing. A case with skipped turns counts as incomplete. [Blind fixtures](eval/blind.json) · [First-run report](eval/blind-results.json)
 
-The published results used the offline interpreter. Adapter and restriction-gate tests use controlled provider responses. For a live model benchmark, configure a key and run `npm run eval:held-out -- --model`. The report counts actual model and fallback turns and estimates inference cost from the configured tier and usage.
+The regression tests run both the offline interpreter and a stand-in that proposes Bhel Puri while omitting peanuts. They verify that unaccounted allergen mentions and modifiers block all tool calls, that a follow-up “yes” answers the exclusion question, and that an unsafe previous cart cannot be previewed with the new restriction. They also cover the requested lemon rice, “no problem,” and “no wait.” [Gate tests](test/intent-gate.test.mjs)
+
+The live command `npm run eval:held-out -- --model` stopped before executing any cases because `GEMINI_API_KEY` was missing from the local environment. A live Gemini score is pending. The runner reports model and fallback turns separately and estimates inference cost from the configured tier and usage.
 
 ## Scored features
 
@@ -122,6 +126,7 @@ The supplied brief lists trace and tracking under good-to-have features. The jud
 | AI tool | How it was used | Evidence |
 | --- | --- | --- |
 | OpenAI Codex | Architecture exploration, implementation, test design and debugging. Codex investigated the two held-out misses and generated fixes. | [Git commits](https://github.com/Venuvikaas/india-ai-open-twiggy-genie/commits/main/) and [eval reports](eval/results.json) |
+| OpenAI Codex, isolated reviewer | Authored the blind prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first run. | [Blind fixtures](eval/blind.json) and [first-run report](eval/blind-results.json) |
 | OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#readiness-review) |
 | Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 

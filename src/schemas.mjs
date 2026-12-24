@@ -6,16 +6,26 @@ export const cities = {
   Chennai: [13.0827, 80.2707], Pune: [18.5204, 73.8567],
 };
 export const diets = ['veg', 'jain', 'eggetarian', 'nonveg'];
-const allergenNames = {
-  peanut: /\b(?:ground\s?nuts?|pea\s?nuts?|moongphali)\b/,
-  tree_nut: /\b(?:tree[\s_-]?nuts?|cashews?|almonds?|walnuts?|pistachios?|hazelnuts?|pecans?|macadamias?|nuts?)\b/,
-  dairy: /\b(?:dairy|milk|lactose|cheese|paneer|butter|cream|ghee|yogurt|curd)\b/,
-  gluten: /\b(?:gluten|wheat|maida|seitan)\b/,
-  soy: /\b(?:soya?|tofu|edamame)\b/,
-  shellfish: /\b(?:shellfish|prawns?|shrimps?|crabs?|lobsters?|oysters?|mussels?|scallops?)\b/,
-  egg: /\beggs?\b/,
+const allergenAliases = {
+  peanut: /ground[\s_-]?nuts?|pea[\s_-]?nuts?|moongphali|mungphali|moongfali|मूंगफली/,
+  tree_nut: /tree[\s_-]?nuts?|cashews?|kaju|almonds?|badam|walnuts?|pistachios?|hazelnuts?|pecans?|macadamias?|nuts?/,
+  dairy: /dairy|milk|lactose|cheese|paneer|butter|cream|ghee|yogurt|curd/,
+  gluten: /gluten|wheat|maida|seitan/,
+  soy: /soya?|tofu|edamame/,
+  shellfish: /shellfish|prawns?|shrimps?|crabs?|lobsters?|oysters?|mussels?|scallops?/,
+  egg: /eggs?/,
 };
+const wholeTerm = term => String.raw`(?<![\p{L}\p{N}])(?:${term})(?![\p{L}\p{N}])`;
+const allergenNames = Object.fromEntries(Object.entries(allergenAliases)
+  .map(([key, pattern]) => [key, new RegExp(wholeTerm(pattern.source), 'u')]));
 export const allergenKeys = Object.keys(allergenNames);
+export const allergenTerm = '(?:' + [...Object.values(allergenAliases).map(pattern => pattern.source),
+  'sesame', 'mustard', 'celery', 'lupin', 'sulphites', 'sulfites'].join('|') + ')';
+const namedAllergen = new RegExp(wholeTerm(allergenTerm), 'gu');
+
+export function mentionedAllergens(text) {
+  return allergenList([...text.matchAll(namedAllergen)].map(([name]) => name));
+}
 export function allergenList(input) {
   const values = [];
   for (const raw of input) {
@@ -98,7 +108,7 @@ export const add = z.object({
   replace_dish_id: id.optional().describe('Atomically swap an existing line for dish_id'),
   constraints: constraints.optional(),
 });
-export const preview = z.object({ prior_confirmation_id: id.optional() });
+export const preview = z.object({ prior_confirmation_id: id.optional(), constraints: constraints.optional() });
 export const place = z.object({ confirmation_id: id });
 export const decideApproval = place.extend({
   decision: z.enum(['approve', 'decline']),

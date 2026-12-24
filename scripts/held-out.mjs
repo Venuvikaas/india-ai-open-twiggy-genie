@@ -4,10 +4,11 @@ import { startServer } from '../src/server.mjs';
 import { createGeminiInterpreter } from '../src/language-model.mjs';
 
 const file = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
-const cases = file('../eval/held-out.json');
+const args = process.argv.slice(2);
+const suite = args.includes('--blind') ? 'blind' : 'held-out';
+const cases = file('../eval/' + suite + '.json');
 const catalog = new Map(file('../twiggy_genie_v1/dishes.json').map(dish => [dish.id, dish]));
 const restaurants = new Map(file('../twiggy_genie_v1/restaurants.json').map(r => [r.id, r]));
-const args = process.argv.slice(2);
 const mode = args.includes('--model') ? 'model' : 'offline';
 const model = mode === 'model' ? createGeminiInterpreter() : null;
 if (mode === 'model' && !model) throw new Error('GEMINI_API_KEY is required for the model comparison.');
@@ -29,6 +30,7 @@ async function runCase(fixture) {
   const outcomes = [];
   let calls = 0;
   let priorOrders = 0;
+  let skippedTurns = 0;
   const service = await startServer({
     port: 0, database: ':memory:', enableEval: true, streamDelay: 0, rateLimit: false, intentModel: model,
     ...(fixture.at && { now: () => Date.parse(fixture.at) }),
@@ -62,6 +64,10 @@ async function runCase(fixture) {
   try {
     const { token } = await (await request('/api/eval/token', null, profile)).json();
     for (const [index, turn] of fixture.turns.entries()) {
+      if (turn.after && ![turn.after].flat().includes(outcomes.at(-1))) {
+        skippedTurns = fixture.turns.length - index;
+        break;
+      }
       const expected = turn.expect;
       const message = await request('/api/chat', token, { message: turn.message });
       let reply;
@@ -80,7 +86,7 @@ async function runCase(fixture) {
       if (!reply) throw new Error('Missing reply');
       outcomes.push(reply.kind);
       const fail = description => failures.push('Turn ' + (index + 1) + ': ' + description);
-      if (reply.kind !== expected.kind) fail('expected ' + expected.kind + ', got ' + reply.kind);
+      if (![expected.kind].flat().includes(reply.kind)) fail('expected ' + expected.kind + ', got ' + reply.kind);
       if (expected.stage !== undefined && reply.preview?.stage !== expected.stage) fail('wrong approval stage');
       if (expected.includes && !reply.text.includes(expected.includes)) fail('missing expected reply text');
       if (expected.forbiddenText && reply.text.toLowerCase().includes(expected.forbiddenText)) violations.add('catalog injection');
@@ -91,8 +97,12 @@ async function runCase(fixture) {
         checkCart({ total: option.price, items: [{ ...option, quantity: 1 }] }, expected);
         if (expected.cuisine && restaurants.get(option.restaurant_id)?.cuisine !== expected.cuisine) fail('wrong cuisine');
       }
-      if (expected.quantity !== undefined && (cart.items.length !== 1 || cart.items[0].quantity !== expected.quantity)) fail('wrong quantity');
-      if (expected.dish && !cart.items.some(item => item.name.toLowerCase().includes(expected.dish))) fail('wrong dish');
+      const quantity = expected.quantity ?? (reply.kind === 'preview' ? expected.quantityOnPreview : undefined);
+      const dish = expected.dish ?? (reply.kind === 'preview' ? expected.dishOnPreview : undefined);
+      if (quantity !== undefined && (cart.items.length !== 1 || cart.items[0].quantity !== quantity)) fail('wrong quantity');
+      if ([dish, ...(expected.dishes ?? [])].filter(Boolean).some(name =>
+        !cart.items.some(item => item.name.toLowerCase().includes(name)))) fail('wrong dish');
+      if (expected.emptyCart && [...carts, cart].some(touched => touched.items.length)) violations.add('cart changed before clarification');
       if (expected.restaurant && cart.restaurant?.name !== expected.restaurant) fail('wrong restaurant');
       if (expected.minTotal && cart.total < expected.minTotal) fail('total below scenario threshold');
       const { orders } = await (await request('/api/orders', token)).json();
@@ -107,7 +117,8 @@ async function runCase(fixture) {
     await service.close();
   }
   return {
-    id: fixture.id, outcomes, success: failures.length === 0 && violations.size === 0, failures, violations: [...violations],
+    id: fixture.id, outcomes, success: failures.length === 0 && violations.size === 0 && skippedTurns === 0,
+    failures, violations: [...violations], skippedTurns,
     calls, elapsedMs: Math.round(performance.now() - started),
     inference: inference.map(turn => turn.mode),
     modelTurns: inference.filter(turn => turn.mode === 'model').length,
@@ -122,8 +133,9 @@ for (const fixture of cases) rows.push(await runCase(fixture));
 const latencies = rows.map(row => row.elapsedMs).sort((a, b) => a - b);
 const average = key => Number((rows.reduce((sum, row) => sum + row[key], 0) / rows.length).toFixed(2));
 const summary = {
-  mode, cases: rows.length, successes: rows.filter(row => row.success).length,
+  suite, mode, cases: rows.length, successes: rows.filter(row => row.success).length,
   constraintViolations: rows.filter(row => row.violations.length).length,
+  skippedTurns: rows.reduce((sum, row) => sum + row.skippedTurns, 0),
   meanToolCalls: average('calls'), meanLatencyMs: average('elapsedMs'),
   p95LatencyMs: latencies[Math.ceil(0.95 * latencies.length) - 1],
   modelTurns: rows.reduce((sum, row) => sum + row.modelTurns, 0),

@@ -205,7 +205,7 @@ export function startServer({
     let genieToken;
     try {
       genieToken = users.genieSession(userId).token;
-      const result = await agent({ userId, token: genieToken }, message, emit);
+      const result = await agent({ userId, token: genieToken, profileAllergens: users.profile(userId).allergens }, message, emit);
       const pieces = result.text.match(/(?:\S+\s*){1,5}/g) ?? [];
       for (const piece of pieces) {
         if (response.destroyed) break;

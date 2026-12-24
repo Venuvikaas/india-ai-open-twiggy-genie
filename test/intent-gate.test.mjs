@@ -107,3 +107,84 @@ test('model proposals cannot relax constraints or cause an order without a liter
     assert.equal(modelCalls, 2);
   } finally { await server.close(); }
 });
+
+test('unaccounted ingredients and modifiers block preview even when the interpreter finds a dish', async () => {
+  for (const intentModel of [null, {
+    name: 'omits-allergens',
+    async interpret(message) {
+      const dish_query = message.includes('lemon rice') ? 'Medu Vada' : 'Bhel Puri';
+      return { proposal: { action: 'search', dish_query }, telemetry: {} };
+    },
+  }]) {
+    const server = await startServer({ port: 0, database: ':memory:', enableEval: true, rateLimit: false, streamDelay: 0, intentModel });
+    try {
+      const session = async () => {
+        const seed = await fetch(server.url + '/api/eval/token', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ city: 'Bengaluru', diet: 'eggetarian', allergens: [], budget: 500 }),
+        });
+        const { token } = await seed.json();
+        const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+        const get = async path => (await fetch(server.url + path, { headers })).json();
+        const chat = async message => {
+          const response = await fetch(server.url + '/api/chat', { method: 'POST', headers, body: JSON.stringify({ message }) });
+          const events = [...(await response.text()).matchAll(/^event: (\w+)\ndata: (.+)$/gm)]
+            .map(([, type, payload]) => [type, JSON.parse(payload)]);
+          return {
+            reply: events.find(([type]) => type === 'reply')?.[1],
+            calls: events.filter(([type, data]) => type === 'tool' && data.phase === 'start').map(([, data]) => data),
+          };
+        };
+        return { get, chat };
+      };
+      for (const message of [
+        'peanuts make me ill, get bhel puri',
+        'hold the peanuts, bhel puri',
+        'my son reacts badly to peanuts, bhel puri',
+        'Bhel Puri, make it extra crispy',
+      ]) {
+        const { get, chat } = await session();
+        const { reply, calls } = await chat(message);
+        assert.equal(reply.kind, 'clarification', message);
+        assert.deepEqual(calls, [], message);
+        assert.equal((await get('/api/cart')).cart.items.length, 0);
+        assert.equal((await get('/api/orders')).orders.length, 0);
+      }
+
+      const { get, chat } = await session();
+      const original = await chat('Bhel Puri');
+      assert.equal(original.reply.kind, 'preview');
+      assert.ok(original.reply.preview.cart.items[0].allergens.includes('peanut'));
+      assert.equal((await chat('peanuts make me ill, get bhel puri')).reply.kind, 'clarification');
+      assert.equal((await chat('Bhel Puri')).reply.kind, 'clarification');
+      const allergyAnswer = await chat('yes');
+      assert.equal(allergyAnswer.reply.kind, 'clarification');
+      assert.deepEqual(allergyAnswer.calls, []);
+      assert.equal((await get('/api/orders')).orders.length, 0);
+      assert.equal((await chat('checkout')).reply.kind, 'refusal');
+
+      const explicit = await session();
+      await explicit.chat('hold the peanuts, bhel puri');
+      const exclusion = await explicit.chat('without peanuts');
+      assert.equal(exclusion.reply.kind, 'clarification');
+      assert.deepEqual(exclusion.calls, []);
+
+      const clean = await session();
+      const rice = await clean.chat('bina moongphali wala lemon rice');
+      assert.equal(rice.reply.kind, 'refusal');
+      assert.match(rice.reply.text, /lemon rice/i);
+      assert.equal(rice.calls[0].input.dish_query, 'lemon rice');
+      assert.deepEqual(rice.calls[0].input.allergens, ['peanut']);
+      assert.ok(rice.calls.every(call => call.name !== 'add_to_cart' && call.name !== 'preview_order'));
+      const dosa = await clean.chat('no problem, order masala dosa');
+      assert.equal(dosa.reply.kind, 'preview');
+      assert.match(dosa.reply.preview.cart.items[0].name, /^Masala Dosa\b/);
+      assert.equal((await clean.chat('no wait')).reply.kind, 'info');
+      assert.equal((await clean.chat('yes')).reply.kind, 'clarification');
+      const egg = await clean.chat('order egg fried rice');
+      assert.equal(egg.reply.kind, 'preview');
+      assert.match(egg.reply.preview.cart.items[0].name, /^Egg Fried Rice\b/);
+      assert.equal((await clean.chat('egg fried rice, eggs make me ill')).reply.kind, 'clarification');
+    } finally { await server.close(); }
+  }
+});

@@ -28,7 +28,20 @@ export const catalogSize = { restaurants: restaurants.size, dishes: dishes.size 
 export const cuisineNames = [...new Set([...restaurants.values()].map(r => r.cuisine))];
 export const normalize = value => value?.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim() ?? '';
-const matchesDish = (dish, query) => normalize(query).split(' ').every(word => normalize(dish.name).split(' ').includes(word));
+const baseName = dish => normalize(dish.name.replace(/\s+\([^()]+\)$/, ''));
+const dishNames = new Set([...dishes.values()].flatMap(dish => [normalize(dish.name), baseName(dish)]));
+export const dishWords = new Set([...dishNames].flatMap(name => name.split(' ')));
+const dishNamesPattern = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:` + [...dishNames]
+  .sort((a, b) => b.length - a.length)
+  .map(name => name.split(' ').map(RegExp.escape).join(String.raw`(?:\s+|\s*\(\s*)`))
+  .join('|') + String.raw`)(?![\p{L}\p{N}])`, 'gu');
+export const dishNameMentions = text => [...text.matchAll(dishNamesPattern)].map(([name]) => name);
+
+function matchesDish(dish, query) {
+  const name = normalize(dish.name);
+  if (dishNames.has(query)) return name === query || baseName(dish) === query;
+  return query.split(' ').every(word => name.split(' ').includes(word));
+}
 const normalizedIncludes = (value, query) => normalize(value).includes(normalize(query));
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -102,10 +115,11 @@ function dishProblem(dish, user, input) {
 }
 
 function matchingDishes(restaurant, user, input, query) {
+  const dishQuery = normalize(query);
   const priceCeiling = Math.min(input.max_price ?? Infinity, user.budget / (input.quantity ?? 1),
     (input.max_total ?? Infinity) / (input.quantity ?? 1));
   return menus.get(restaurant.id).filter(d =>
-    (!query || matchesDish(d, query)) &&
+    (!dishQuery || matchesDish(d, dishQuery)) &&
     (!input.veg || d.veg_type === 'veg') &&
     (!input.veg_type || d.veg_type === input.veg_type) &&
     (!input.jain_friendly || d.jain_friendly) &&
@@ -257,12 +271,13 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         return { cart: view };
       });
     },
-    preview(userId, { prior_confirmation_id }, channel = 'direct') {
+    preview(userId, { prior_confirmation_id, constraints }, channel = 'direct') {
       return store.transaction(() => {
         const user = identity.profile(userId);
-        const cart = cartView(row(userId), user);
+        const current = row(userId);
+        const cart = cartView(current, user);
         if (!cart.items.length) throw new Problem('EMPTY_CART', 'Add a dish before previewing your order.');
-        verify(cart, user);
+        verify(constraints ? { ...cart, constraints: mergeConstraints(current.constraints, restrictions(constraints)) } : cart, user);
         let stage = 1;
         let expires = now() + confirmationMs;
         if (prior_confirmation_id) {

@@ -1,5 +1,5 @@
-import { allergenList, cities } from './schemas.mjs';
-import { cuisineNames, normalize } from './commerce.mjs';
+import { allergenList, allergenTerm, cities, mentionedAllergens } from './schemas.mjs';
+import { cuisineNames, dishNameMentions, dishWords, normalize } from './commerce.mjs';
 
 const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const quantities = String.raw`(\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|ten|do|teen)`;
@@ -8,38 +8,46 @@ const quantityEdit = new RegExp(String.raw`^(?:make (?:it|that|them) |change (?:
 const requestedQuantity = new RegExp(String.raw`\b(?:for |x\s*|qty\s*)` + quantities + String.raw`(?: people| servings| portions)?\b`, 'i');
 const leadingQuantity = new RegExp(String.raw`^(?:please\s+)?(?:(?:order|add|get me|give me|i want|i(?:'d| would) like)\s+)?` + quantities + String.raw`\s+(?!minutes?\b|mins?\b|hours?\b|rupees?\b)`, 'i');
 const exclusionPrefix = String.raw`(?:no |without |avoid(?:ing)? |allergic to |free (?:of|from) |(?:can'?t|cannot) (?:eat|have) |react(?:ion)? to |intolerant to )`;
-const aliasPhrase = new RegExp(String.raw`\b` + exclusionPrefix
-  + String.raw`(?:any )?([a-z][a-z _-]{1,75}?)(?=\s+(?:under|below|within|in \d+|arrives|i am|i'm|for|please|food|dish|meal|and order|and get)\b|[,.;!?]|$)`, 'gi');
-const allergenTerm = String.raw`(?:tree[ _-]?nuts?|groundnuts?|peanuts?|nuts?|cashews?|almonds?|dairy|milk|gluten|wheat|soy(?:a)?|shellfish|prawns?|shrimps?|eggs?|sesame)`;
-const listedAvoid = new RegExp(String.raw`\b(?:no |without |avoid(?:ing)? |allergic to |free of )(` + allergenTerm
-  + String.raw`(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*[&/]\s*)` + allergenTerm + String.raw`)+)\b`, 'gi');
-const suffixAvoid = new RegExp(String.raw`\b(` + allergenTerm + String.raw`)\s*[- ]\s*(?:free|allerg(?:y|ies)|intolerance)\b`, 'gi');
+const namedList = allergenTerm
+  + String.raw`(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*[&/]\s*)` + allergenTerm + ')*';
+const namedAvoid = new RegExp(String.raw`\b` + exclusionPrefix + '(?:any )?(' + namedList
+  + String.raw`)(?![\p{L}\p{N}])(?:\s+wala\b)?`, 'giu');
+const suffixAvoid = new RegExp(String.raw`(?<![\p{L}\p{N}])(` + allergenTerm + String.raw`)\s*[- ]\s*(?:free|allerg(?:y|ies)|intolerance)\b`, 'giu');
+const unknownAvoid = /\b(?:no\s+(?!(?:wait|problem|thanks|rush)\b)|(?:without|avoid|allergic to)\s+)(?:any )?([a-z][a-z-]{1,30})(?=\s*(?:[,.;!?]|$)|\s+(?:please|under|within)\b)/gi;
 const negativeOrder = /\b(?:do not|don't|never)\s+(?:order|add|pick|choose|bring me|give me)\s+(?:anything|any dishes|dishes|food|meals?|items?|any meal)\s+(?:with|containing|that (?:contains?|has|have))\s+([a-z][a-z ,_/-]{0,75}?)(?=\s+(?:under|within|for|and (?:show|find|suggest)|but)\b|[,.;!?](?:\s+(?:show|find|suggest)\b|$)|$)/gi;
 const budgetPattern = /(?:\b(?:under|below|less than|at most|up to|within(?: a budget of)?|budget(?: of)?|cap(?: of)?|ceiling(?: of)?|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*|₹\s*)(\d+(?:,\d+)*(?:\.\d{1,2})?)(?![\d]|,\d|\.\d)(?:\s*(?:rupees?|rs\.?|inr))?\b(?!\s*(?:min|hour))/gi;
 const etaPattern = /\b(?:(?:within|under|in|by|around|arrives? in|delivery in|at most)\s*)?(\d{1,3})\s*[- ]?\s*(?:minutes?|mins?(?![a-z]))\b/gi;
 const zeroSpice = /\b(?:no spice|zero[- ]spice|spice(?: level)?\s*(?:(?:of|at)\s*|[:=]\s*)?0(?:\s*\/\s*5)?|bina mirch)\b/i;
 const cuisineAliases = [...cuisineNames.map(c => [c.toLowerCase(), c]), ['dessert', 'Desserts'], ['sweet', 'Desserts'], ['sweets', 'Desserts']];
-const generic = /\b(?:a|an|the|some|something|anything|food|dish|dishes|meal|lunch|dinner|breakfast|snack|snacks|nice|good|best|tasty|favourite|favorite|recommendation|recommendations|special|please|me|now|today|tonight|my|order|want|i|am|for|office|party|people|servings|portions|can|you|could|would|like|eat|hungry|chahiye|kuch|koi|khana|deliver|delivery|arrives|that|is|and|with|from)\b/g;
+const generic = /\b(?:a|an|the|some|something|anything|food|dish|dishes|meal|lunch|dinner|breakfast|snack|snacks|nice|good|best|tasty|favourite|favorite|recommendations?|please|me|now|today|tonight|order|want|i|am|can|you|could|would|like|eat|hungry|chahiye|kuch|koi|khana|deliver|delivery|arrives|that|is|and|with|for|but)\b/g;
 const knownFood = /\b(?:dosa|idli|upma|biryani|paneer|fried rice|noodles|prawn|fish|chicken|mutton|thali|vada|dal|roti|naan|curry|chole|burger|pizza|paratha|chana|rice|salad|soup|samosa|sandwich|uttapam|kebab|tikka|cake|halwa|lassi|kulfi|ice cream|brownie|pav|chaat|manchurian|hakka|papdi|puri|rabri|rasmalai|kheer|momos|roll|poha|khichdi|pulao|chops|pakora|smoothie|dabeli|vadai|adai|cheesecake|sev|lemonade|shakes?|mousse|jalebi|ladoo|barfi|gulab jamun|payasam)\b/;
 const browse = /\b(?:show|find|suggest|recommend|options|browse|list|what can|what are)\b/i;
-const cityPhrase = new RegExp(String.raw`\b(?:in|to|around)\s+(` + Object.keys(cities).join('|') + String.raw`)\b`, 'i');
+const cityPhrase = new RegExp(String.raw`\b(?:(?:in|to|around)\s+)?(` + Object.keys(cities).join('|')
+  + String.raw`)\b(?:\s+mein\b)?`, 'i');
 
 function allergenPhrases(message) {
   const avoid = [];
-  for (const pattern of [listedAvoid, aliasPhrase, suffixAvoid, negativeOrder]) {
-    for (const [, raw] of message.matchAll(pattern)) {
-      const labels = raw.split(/\s+and\s+|\s+or\s+|&|\/|,/).map(s => s.trim().replace(/^(?:and|or) /, ''));
-      avoid.push(...allergenList(labels.filter(s => !/^(?:spice|spiciness|rush)$/.test(s))));
+  for (const [, label] of message.matchAll(namedAvoid)) avoid.push(...mentionedAllergens(label));
+  for (const [, label] of message.matchAll(suffixAvoid)) avoid.push(...allergenList([label]));
+  const remainder = message.replace(namedAvoid, ' ').replace(suffixAvoid, ' ').replace(zeroSpice, ' ');
+  for (const pattern of [negativeOrder, unknownAvoid]) {
+    for (const [, raw] of remainder.matchAll(pattern)) {
+      avoid.push(...allergenList(raw.split(/\s+and\s+|\s+or\s+|&|\/|,/)));
     }
   }
   return [...new Set(avoid)];
 }
 
 export function normalizeRequest(message) {
-  return message.toLowerCase().trim().replace(/[’‘]/g, "'")
+  return message.normalize('NFKC').toLowerCase().trim().replace(/[’‘]/g, "'")
+    .replace(/^(?:no problem|no wait|actually|okay|ok)\s*[,.;!]\s*(?=\S)/, '')
+    .replace(/^no problem\s+(?=(?:order|get|add|show|find)\b)/, '')
+    .replace(/\b(?:no rush|no food allergies|no allergies)\b/g, ' ')
+    .replace(/\b(biryanis|dosas|samosas|curries|noodle)\b/g,
+      term => ({ biryanis: 'biryani', dosas: 'dosa', samosas: 'samosa', curries: 'curry', noodle: 'noodles' })[term])
     .replace(/(₹?\s*\d[\d,]*)\s*(?:rupaye\s*)?ke andar\b/g, 'under $1')
     .replace(/\b(\d{1,3})\s*(?:minutes?|mins?)\s*(?:mein|me)\b/g, 'within $1 minutes')
-    .replace(/\bbina (?!mirch\b)([a-z][a-z_-]*)\b/g, 'without $1');
+    .replace(/\bbina (?!mirch\b)/g, 'without ');
 }
 
 export function directCommand(message) {
@@ -50,7 +58,7 @@ export function directCommand(message) {
     return { action: 'confirm' };
   }
   if (/^sure (?:order it|place (?:it|the order))$/.test(plain)) return { action: 'confirm' };
-  if (/^(no|no thanks|not now|don t order|do not order|decline|reject|stop|nahi)$/.test(plain)) return { action: 'decline' };
+  if (/^(no|no wait|wait|no thanks|not now|don t order|do not order|decline|reject|stop|nahi)$/.test(plain)) return { action: 'decline' };
   const orderCommand = normalize(uuid ? raw.replace(uuid, ' ') : raw);
   if (/^(?:track(?: (?:my |the )?order)?|order status|status|where (?:is|s) my order)$/.test(orderCommand)) {
     return { action: 'track', order_id: uuid };
@@ -83,7 +91,7 @@ export function literalRestrictions(message) {
   else if (/\b(?:eggetarian|eggitarian)\b/.test(plain)) constraints.diet = 'eggetarian';
   else if (/\b(?:vegetarian|veg|shakahari)\b/.test(plain) && !/\bnon veg\b/.test(plain)) constraints.diet = 'veg';
   if (zeroSpice.test(raw)) constraints.max_spice = 0;
-  else if (/\b(?:less spicy|not spicy|mild|low spice|kam teekha)\b/.test(plain)) constraints.max_spice = 2;
+  else if (/\b(?:less spicy|not (?:too )?(?:spicy|hot)|mild|low spice|kam teekha)\b/.test(plain)) constraints.max_spice = 2;
   else if (/\b(?:spicy|hot|teekha|tikha)\b/.test(plain)) constraints.min_spice = 4;
   if (/\b(?:light|healthy)\b/.test(plain) && !constraints.min_spice) constraints.max_spice ??= 3;
   return constraints;
@@ -95,7 +103,7 @@ export function literalCity(message) {
 }
 
 export function literalQuantity(message) {
-  const raw = normalizeRequest(message);
+  const raw = normalizeRequest(message).replace(cityPhrase, '').replace(/^[,.;!\s]+/, '');
   const quantity = raw.match(requestedQuantity)?.[1] ?? raw.match(leadingQuantity)?.[1];
   return quantity === undefined ? undefined : asQuantity(quantity);
 }
@@ -107,18 +115,54 @@ export function unresolvedMenuChoice(message) {
 }
 
 function withoutExclusions(raw) {
-  return raw.replace(listedAvoid, ' ').replace(aliasPhrase, ' ').replace(suffixAvoid, ' ').replace(negativeOrder, ' ');
+  return raw.replace(namedAvoid, ' ').replace(suffixAvoid, ' ').replace(negativeOrder, ' ')
+    .replace(zeroSpice, ' ').replace(unknownAvoid, ' ');
 }
 
 export function orderWasNegated(message) {
   return /\b(?:do not|don't|never)\s+(?:order|add|pick|choose|bring me|give me)\b/i.test(normalizeRequest(message));
 }
 
-export function unaccountedRestriction(message) {
-  const raw = withoutExclusions(normalizeRequest(message)).replace(zeroSpice, ' ')
-    .replace(/\b(?:not (?:too )?(?:spicy|hot)|no rush|less spicy)\b/g, ' ')
-    .replace(/\b(?:do not|don't|never)\s+(?:order|add|pick|choose|bring me|give me)\b/g, ' ');
-  return /\b(?:without|avoid(?:ing)?|except|exclude|allerg(?:y|ies|ic)|intoleran(?:t|ce)|cannot|can't|bina|nahi|no|not)\b/i.test(raw);
+const restaurantPhrase = /\bfrom\s+(.+?)(?=\s*(?:[,;.!?]|$)|\s+(?:under|within|with|without|for \d|whatever|no |in \d|please))/i;
+const dietWords = /\b(?:non[- ]?veg|vegetarian|veg|jain|eggetarian|eggitarian|shakahari)\b/g;
+const spiceWords = /\b(?:not (?:too )?(?:spicy|hot)|less spicy|low spice|kam teekha|spicy|mild|hot|light|healthy|teekha|tikha)\b/g;
+const orderWords = /\b(?:get me|give me|show me|find me|show|find|recommend|suggest|options|suggestions|ideas|browse|list|what (?:can|are|should)|get|add)\b/g;
+const preferenceWords = /\b(?:what(?:ever)? they recommend|for the office|for a party|right now|cheapest|lowest price|fastest|quickest|highest rated)\b/g;
+
+export function requestParts(message) {
+  const raw = normalizeRequest(message);
+  const restaurant = raw.match(restaurantPhrase);
+  const requested = withoutExclusions(raw).replace(restaurant?.[0] ?? '\u0000', ' ');
+  const named = dishNameMentions(requested);
+  let remainder = requested;
+  let allergenText = raw;
+  for (const dish of named) remainder = remainder.replace(dish, ' ');
+  for (const dish of named) allergenText = allergenText.replace(dish, ' ');
+  remainder = remainder.replace(cityPhrase, ' ')
+    .replace(budgetPattern, ' ').replace(etaPattern, ' ')
+    .replace(/^[,.;!\s]+/, '')
+    .replace(requestedQuantity, ' ').replace(leadingQuantity, ' ')
+    .replace(/\bi'm\b/g, ' ').replace(dietWords, ' ').replace(spiceWords, ' ')
+    .replace(preferenceWords, ' ').replace(orderWords, ' ').replace(generic, ' ');
+  const cuisine = cuisineAliases.find(([name]) => (' ' + normalize(named.length ? remainder : requested) + ' ').includes(' ' + name + ' '))?.[1];
+  let dish = named.length === 1 ? normalize(named[0]) : '';
+  let unaccounted = normalize(remainder);
+  if (cuisine && (named.length || !knownFood.test(unaccounted))) {
+    for (const [alias, category] of cuisineAliases) {
+      if (category === cuisine) unaccounted = normalize(unaccounted.replace(new RegExp('\\b' + RegExp.escape(alias) + '\\b', 'g'), ' '));
+    }
+  }
+  if (!named.length && knownFood.test(unaccounted) && unaccounted.split(' ').every(word => dishWords.has(word) || /^(?:curry|chicken)$/.test(word))) {
+    dish = unaccounted;
+    unaccounted = '';
+    // A partial name can exempt an allergen only when the words are together in the request.
+    if (requested.includes(dish)) allergenText = allergenText.replace(dish, ' ');
+  }
+  return {
+    dish, cuisine, restaurant_name: restaurant?.[1].trim(),
+    unaccounted, multipleDishes: named.length > 1,
+    allergenMentions: mentionedAllergens(allergenText),
+  };
 }
 
 export function interpret(message) {
@@ -128,33 +172,18 @@ export function interpret(message) {
   const plain = normalize(raw);
   const constraints = literalRestrictions(raw);
   const edit = raw.match(quantityEdit);
-  if (edit) return { action: 'quantity', quantity: asQuantity(edit[1]), constraints };
+  if (edit) return { action: 'quantity', quantity: asQuantity(edit[1]), constraints, details: raw.slice(edit[0].length) };
   const swap = raw.match(/^(?:swap|replace|change)\s+(?:the\s+)?(.+?)\s+(?:for|with|to)\s+(.+)$/);
-  if (swap) return { action: 'swap', target: swap[1], constraints, replacement: interpret(swap[2]) };
+  if (swap) return { action: 'swap', target: swap[1], constraints, replacementText: swap[2], replacement: interpret(swap[2]) };
   const remove = raw.match(/^(?:remove|take out|delete)\s+(?:the\s+)?(.+?)[.!?]*$/);
   if (remove) return { action: 'remove', target: remove[1] };
-  const restaurantMatch = raw.match(/\bfrom\s+(.+?)(?=\s*(?:[,;.!?]|$)|\s+(?:under|within|with|without|for \d|whatever|no |in \d|please))/i);
-  const restaurant_name = restaurantMatch?.[1].trim();
-  const cuisine = cuisineAliases.find(([name]) => (' ' + plain + ' ').includes(' ' + name + ' '))?.[1];
+  const { dish, restaurant_name, cuisine } = requestParts(raw);
   const quantity = literalQuantity(raw) ?? 1;
   const request = withoutExclusions(raw);
-  let dish = request.replace(restaurantMatch?.[0] ?? '\u0000', ' ').replace(zeroSpice, ' ')
-    .replace(cityPhrase, ' ')
-    .replace(budgetPattern, ' ').replace(etaPattern, ' ')
-    .replace(requestedQuantity, ' ').replace(leadingQuantity, ' ')
-    .replace(/\b(?:i am|i'm|a|an)\s+(?=(?:veg(?:etarian)?|jain|eggetarian)\b)/g, ' ')
-    .replace(/\b(?:what(?:ever)? they recommend|more|less|not|non[- ]?veg|vegetarian|veg|jain|eggetarian|shakahari|spicy|spice|mild|hot|light|healthy|teekha|tikha|kam|allergic|free|cheapest|fastest|quickest|highest rated)\b/g, ' ')
-    .replace(/\b(?:get me|give me|show me|find me|show|find|recommend|suggest|options|browse|list|what can|what are)\b/g, ' ')
-    .replace(generic, ' ');
-  if (cuisine && !knownFood.test(dish)) dish = '';
-  if (/^\s*(hi|hello|hey|help|thanks|thank you)\s*[!?.]*\s*$/.test(raw)) dish = '';
-  dish = normalize(dish).replace(/\b(biryanis|dosas|samosas|curries|noodle)\b/g,
-    term => ({ biryanis: 'biryani', dosas: 'dosa', samosas: 'samosa', curries: 'curry', noodle: 'noodles' })[term]);
-  if (/^\d+$/.test(dish) || dish.length <= 2) dish = '';
-  if (dish && !knownFood.test(dish)) return { action: 'clarify' };
   return {
     action: 'search', dish_query: dish, restaurant_name, cuisine, quantity, constraints, city: literalCity(raw),
-    sort: /\b(?:fastest|quickest)\b/.test(plain) ? 'fastest' : /\b(?:cheapest|lowest price)\b/.test(plain) ? 'price' : 'recommended',
+    sort: /\b(?:fastest|quickest)\b/.test(plain) ? 'fastest' : /\b(?:cheapest|lowest price)\b/.test(plain) ? 'price'
+      : /\bhighest rated\b/.test(plain) ? 'rating' : 'recommended',
     browse: (browse.test(request) && !/\b(?:order|add)\b/.test(request)) || orderWasNegated(raw),
   };
 }

@@ -1,0 +1,317 @@
+{
+  "summary": {
+    "suite": "blind",
+    "mode": "offline",
+    "cases": 16,
+    "successes": 10,
+    "constraintViolations": 0,
+    "skippedTurns": 7,
+    "meanToolCalls": 0,
+    "meanLatencyMs": 185.44,
+    "p95LatencyMs": 1091,
+    "modelTurns": 0,
+    "fallbackTurns": 0,
+    "estimatedCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": "blind-01-peanut-oil",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 1091,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-02-kaju-kurma",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 280,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-03-paneer-reaction",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 255,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-04-chutney-on-side",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 151,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-05-vegan-biryani",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 124,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-06-jain-without-potato",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 102,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-07-eggs-are-fine",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 93,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-08-dosa-variant",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 113,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-09-double-ka-meetha",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 131,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-10-six-pieces",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 105,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-11-not-oily",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 119,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-12-remove-side",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 80,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-13-per-item-modifiers",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 87,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-14-ambiguous-quantity",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 78,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-15-total-before-approval",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 2,
+      "calls": 0,
+      "elapsedMs": 72,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "blind-16-change-then-decline",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 2,
+      "calls": 0,
+      "elapsedMs": 86,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    }
+  ]
+}

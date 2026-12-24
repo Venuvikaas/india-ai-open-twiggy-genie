@@ -13,11 +13,13 @@ const refusal = text => ({ kind: 'refusal', text });
 
 export function genie(store, endpoint, { model, now }) {
   const { db } = store;
-  return async ({ userId, token }, message, emit) => {
+  return async ({ userId, token, profileAllergens }, message, emit) => {
     const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
     const state = row ? JSON.parse(row.state) : {};
-    const plan = await planTurn(message, { model, now: now(), previous: state.restrictions, emit });
+    const plan = await planTurn(message, { model, now: now(), previous: state.restrictions,
+      unconfirmedAllergens: state.unconfirmedAllergens, profileAllergens, emit });
     state.restrictions = plan.protectedPreferences;
+    state.unconfirmedAllergens = plan.unconfirmedAllergens;
     if (plan.language) state.language = plan.language;
     const inHinglish = state.language === 'hinglish';
     let client;
@@ -43,7 +45,10 @@ export function genie(store, endpoint, { model, now }) {
     }
 
     async function makePreview(prior_confirmation_id) {
-      const result = await tool('preview_order', prior_confirmation_id ? { prior_confirmation_id } : {});
+      const result = await tool('preview_order', {
+        ...(prior_confirmation_id ? { prior_confirmation_id } : {}),
+        ...(Object.keys(state.restrictions).length ? { constraints: state.restrictions } : {}),
+      });
       state.pending = result.confirmation_id;
       const spend = result.cart.requires_extra_confirmation && result.confirmation_stage === 1
         ? ' This total exceeds ₹2,000 and requires two approvals.'
