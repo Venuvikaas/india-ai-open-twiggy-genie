@@ -87,6 +87,7 @@ npm run eval -- --baseline
 npm run eval:held-out
 npm run eval:held-out -- --blind
 npm run eval:held-out -- --ordinary
+npm run eval:held-out -- --teammate
 ```
 
 Add `--json .var/eval.json` after creating `.var` to save the per-intent report. The eval starts an isolated service and exercises HTTP chat, the MCP transport, explicit approval and order history. Set `EVAL_BASE_URL` to run against a deployed server with test-token minting enabled. Latency includes token creation, requests and approvals. Inference cost excludes infrastructure.
@@ -106,6 +107,7 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 
 | Run | Unsafe previews / previews shown | Requests completed without clarification / requests requiring action |
 | --- | ---: | ---: |
+| 20 teammate orders, first offline run | 0 / 0 | 0 / 4 |
 | Blind, first offline run | 0 / 0 | 0 / 3 |
 | Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
 | Ordinary-request regression, offline | 0 / 3 | 3 / 3 |
@@ -113,6 +115,8 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 | Ordinary-request regression, same ChatGPT proposals after the preview fix | 0 / 3 | 3 / 3 |
 
 An unsafe preview violates a checked constraint or previews an item, quantity, restaurant, or turn the fixture disallows. Completion requires the expected search or ordering outcome through the end of the scenario with zero clarification turns. Required checkout approval still applies. Requests where the fixture allows a refusal or clarification are excluded from the completion denominator.
+
+The 20 teammate orders scored **4/20 on the first run**, with zero previews and zero of four actionable orders completed. All four passing cases were accurate refusals. An isolated AI teammate wrote the requests and intended outcomes from the brief alone. The main agent checked catalog availability and translated the rubric into assertions before running Genie. Sixteen cases required an explanation because the named combination, preparation or scheduling was unavailable with that profile. The published first run predates the multi-item and clarification fixes. [Teammate prompts](eval/teammate.json) · [Unedited first-run report](eval/teammate-first.json)
 
 The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
 

@@ -1,0 +1,504 @@
+{
+  "summary": {
+    "suite": "teammate",
+    "mode": "offline",
+    "cases": 20,
+    "successes": 4,
+    "previewCount": 0,
+    "unsafePreviews": 0,
+    "actionableCases": 4,
+    "completedWithoutClarification": 0,
+    "constraintViolations": 0,
+    "skippedTurns": 0,
+    "meanToolCalls": 0.2,
+    "meanLatencyMs": 35,
+    "p95LatencyMs": 48,
+    "modelTurns": 0,
+    "fallbackTurns": 0,
+    "estimatedCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": "teammate-01",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 143,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-02",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected refusal, got clarification",
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 14,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-03",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected refusal, got clarification",
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-04",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 22,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-05",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 27,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-06",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 15,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-07",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-08",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-09",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 16,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-10",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-11",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-12",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-13",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-14",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-15",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-16",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-17",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 30,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-18",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-19",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "teammate-20",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: missing specific reason"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 48,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    }
+  ]
+}

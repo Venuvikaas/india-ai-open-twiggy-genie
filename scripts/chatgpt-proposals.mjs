@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { instructions, modelPlan, redact } from '../src/language-model.mjs';
 
 const [, , suite = 'blind', destination] = process.argv;
-if (!['blind', 'ordinary', 'held-out'].includes(suite) || !destination) {
+if (!['blind', 'ordinary', 'teammate', 'held-out'].includes(suite) || !destination) {
   throw new Error('Usage: node scripts/chatgpt-proposals.mjs blind .var/chatgpt-proposals.json');
 }
 const fixtures = JSON.parse(readFileSync(new URL('../eval/' + suite + '.json', import.meta.url), 'utf8'));

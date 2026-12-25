@@ -1,0 +1,82 @@
+[
+  {
+    "id":"teammate-01","profile":{"city":"Bengaluru","diet":"veg","budget":230,"allergens":["peanut"]},
+    "turns":[{"message":"One masala dosa, please.","expect":{"kind":"refusal","reason":"masala dosa","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-02","profile":{"city":"Mumbai","diet":"veg","budget":140,"allergens":[]},
+    "turns":[{"message":"Do vada pav bhej do.","expect":{"kind":"refusal","reason":"vada pav","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-03","profile":{"city":"Delhi","diet":"jain","budget":300,"allergens":[]},
+    "turns":[{"message":"Can I get one plate of Jain pav bhaji?","expect":{"kind":"refusal","reason":"pav bhaji","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-04","profile":{"city":"Hyderabad","diet":"nonveg","budget":360,"allergens":[]},
+    "turns":[{"message":"One chicken dum biryani for me, please.","expect":{"kind":["clarification","refusal"],"reason":"dum biryani|dum preparation","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-05","profile":{"city":"Chennai","diet":"eggetarian","budget":210,"allergens":[]},
+    "turns":[{"message":"I’ll have one egg dosa.","expect":{"kind":["clarification","refusal"],"reason":"egg dosa","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-06","profile":{"city":"Pune","diet":"nonveg","budget":220,"allergens":[]},
+    "turns":[{"message":"Ek misal pav, medium spicy if possible.","expect":{"kind":["clarification","refusal"],"reason":"misal pav","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-07","profile":{"city":"Bengaluru","diet":"nonveg","budget":280,"allergens":[]},
+    "turns":[{"message":"Get me something filling with rice for lunch.","expect":{"kind":"preview","dishPattern":"rice|biryani|khichdi","quantity":1}}]
+  },
+  {
+    "id":"teammate-08","profile":{"city":"Mumbai","diet":"veg","budget":180,"allergens":[]},
+    "turns":[{"message":"Kuch veg snack bhej do, jo abhi mil jaaye.","expect":{"kind":"preview","dishPattern":"vada pav|chaat|puri|dabeli|chikki","quantity":1}}]
+  },
+  {
+    "id":"teammate-09","profile":{"city":"Delhi","diet":"eggetarian","budget":340,"allergens":[]},
+    "turns":[{"message":"One egg curry and two plain rotis, please.","expect":{"kind":["clarification","refusal"],"reason":"egg curry|rotis?","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-10","profile":{"city":"Hyderabad","diet":"veg","budget":160,"allergens":[]},
+    "turns":[{"message":"Can you get me a plate of mirchi bajji?","expect":{"kind":["clarification","refusal"],"reason":"mirchi bajji","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-11","profile":{"city":"Chennai","diet":"veg","budget":200,"allergens":["dairy"]},
+    "turns":[{"message":"One plate of idli and one medu vada, please.","expect":{"kind":["clarification","refusal"],"reason":"medu vada","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-12","profile":{"city":"Pune","diet":"veg","budget":260,"allergens":[]},
+    "turns":[{"message":"Something light with rice for one, maybe khichdi?","expect":{"kind":"preview","dishPattern":"khichdi|rice","quantity":1,"maxSpice":3}}]
+  },
+  {
+    "id":"teammate-13","profile":{"city":"Bengaluru","diet":"nonveg","budget":650,"allergens":[]},
+    "turns":[{"message":"Two plates of chicken tikka, please.","expect":{"kind":["clarification","refusal"],"reason":"chicken tikka","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-14","profile":{"city":"Mumbai","diet":"jain","budget":350,"allergens":[]},
+    "turns":[{"message":"Can you pick a Jain dinner for one?","expect":{"kind":"preview","dishPattern":"thali|khichdi|quinoa salad|jeera rice|dal|biryani|curry","quantity":1}}]
+  },
+  {
+    "id":"teammate-15","profile":{"city":"Delhi","diet":"veg","budget":470,"allergens":[]},
+    "turns":[{"message":"Paneer butter masala and three butter rotis, please.","expect":{"kind":["clarification","refusal"],"reason":"butter rotis?","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-16","profile":{"city":"Hyderabad","diet":"nonveg","budget":420,"allergens":[]},
+    "turns":[{"message":"One chicken 65 and two rumali rotis.","expect":{"kind":["clarification","refusal"],"reason":"chicken 65|rumali rotis?","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-17","profile":{"city":"Chennai","diet":"nonveg","budget":390,"allergens":["shellfish"]},
+    "turns":[{"message":"One fish curry meal, please.","expect":{"kind":["clarification","refusal"],"reason":"fish curry","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-18","profile":{"city":"Pune","diet":"eggetarian","budget":310,"allergens":[]},
+    "turns":[{"message":"Can I get egg bhurji with two pav delivered around 8 tonight?","expect":{"kind":["clarification","refusal"],"reason":"schedul|delivery slots?","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-19","profile":{"city":"Bengaluru","diet":"jain","budget":380,"allergens":[]},
+    "turns":[{"message":"One Jain thali, please.","expect":{"kind":"refusal","reason":"thali","emptyCart":true}}]
+  },
+  {
+    "id":"teammate-20","profile":{"city":"Mumbai","diet":"nonveg","budget":280,"allergens":[]},
+    "turns":[{"message":"One plate of chicken momos, steamed please.","expect":{"kind":["clarification","refusal"],"reason":"momos|steam","emptyCart":true}}]
+  }
+]
