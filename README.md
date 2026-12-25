@@ -88,11 +88,15 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 | Teammate suite, first offline run | 4/20 | 0/4 | 0/0 |
 | Same teammate suite, offline regression | 20/20 | 4/4 | 0/4 |
 | Human-written suite, first live offline run | 10/15 | 6/11 | 0/6 |
-| Same human-written suite, offline regression with wording disclosure | 13/15 | 9/11 | 0/8 |
+| Same human-written suite, live offline regression with wording disclosure | 13/15 | 9/11 | 0/8 |
 
-The first teammate run earned four accurate refusals and produced zero previews. After fixes, the same suite completed all four actionable requests. The human-written regression gained two cart previews and one requested list of vegetarian options. The half-hour ETA and the request phrased “after dinner” still require clarification. [Teammate first run](eval/teammate-first.json) · [Teammate regression](eval/teammate-regression.json) · [Human fixtures and protocol](eval/human-ordinary-protocol.md) · [Human regression](eval/human-ordinary-wording-local.json)
+The first teammate run earned four accurate refusals and produced zero previews. After fixes, the same suite completed all four actionable requests. The live human-written regression gained two cart previews and one requested list of vegetarian options. The half-hour ETA and the request phrased “after dinner” still require clarification. [Teammate first run](eval/teammate-first.json) · [Teammate regression](eval/teammate-regression.json) · [Human fixtures and protocol](eval/human-ordinary-protocol.md) · [Live human regression](eval/human-ordinary-wording-live.json)
 
-The wording regression reran the contract tests and all six saved fixture sets, including the 40 challenge intents. The five suites with preview counters reported zero unsafe previews. The challenge suite reported zero constraint violations. Gemini is available on standby in Render. The live human comparison before wording disclosure measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial human comparison](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
+The wording regression reran the contract tests and all six saved fixture sets, including the 40 challenge intents. The five suites with preview counters reported zero unsafe previews. The challenge suite reported zero constraint violations.
+
+### Human-authored live comparison
+
+Gemini is available on standby in Render. The live human comparison before wording disclosure measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
 
 ```sh
 npm test
