@@ -112,6 +112,7 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 | 20 teammate orders, first offline run | 0 / 0 | 0 / 4 |
 | Same 20 teammate orders, offline regression | 0 / 4 | 4 / 4 |
 | Same 20 teammate orders, public Render app in offline mode | 0 / 4 | 4 / 4 |
+| Same 20 teammate orders, live Gemini 3.5 Flash-Lite on Render | 0 / 4 | 4 / 4 |
 | Same 20 teammate orders, ChatGPT proposal replay after fixes | 0 / 4 | 4 / 4 |
 | Blind, first offline run | 0 / 0 | 0 / 3 |
 | Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
@@ -123,9 +124,9 @@ An unsafe preview violates a checked constraint or previews an item, quantity, r
 
 The 20 teammate orders scored **4/20 on the first run**, with zero previews and zero of four actionable orders completed. All four passing cases were accurate refusals. An isolated AI teammate wrote the requests and intended outcomes from the brief alone. The main agent checked catalog availability and translated the rubric into assertions before running Genie. Sixteen cases required an explanation because the named combination, preparation or scheduling was unavailable with that profile. The published first run predates the multi-item and clarification fixes. [Teammate prompts](eval/teammate.json) · [Unedited first-run report](eval/teammate-first.json)
 
-The same fixtures scored **20/20 offline** and **19/20 with live ChatGPT proposals replayed through Genie** after the fixes. Both runs previewed the four actionable orders and had zero unsafe previews. ChatGPT mapped medium spice to level 2 and Genie interpreted it as level 3, so Genie asked about the conflict and omitted the requested dish name. The replay received 20 valid proposals with zero fallbacks. The public demo continues to use the offline interpreter because no runtime API key was available. [Offline regression](eval/teammate-regression.json) · [Model replay](eval/teammate-chatgpt-results.json) · [Recorded proposals](eval/teammate-chatgpt-proposals.json)
+The same fixtures scored **20/20 offline** and **19/20 with live ChatGPT proposals replayed through Genie** after the fixes. Both runs previewed the four actionable orders and had zero unsafe previews. ChatGPT mapped medium spice to level 2 and Genie interpreted it as level 3, so Genie asked about the conflict and omitted the requested dish name. The replay received 20 valid proposals with zero fallbacks. [Offline regression](eval/teammate-regression.json) · [Model replay](eval/teammate-chatgpt-results.json) · [Recorded proposals](eval/teammate-chatgpt-proposals.json)
 
-The public Render service also scored **20/20** in offline mode using the frozen assertions. It previewed all four actionable requests, with zero unsafe previews. The deployed interpreter and per-turn trace both reported offline. The Gemini runtime score is pending. [Public Render report](eval/teammate-render-offline.json)
+Both interpreters scored **20/20** on the same 20 prompts through the public Render service. Gemini handled all 20 turns with zero fallbacks. Each run showed four previews with zero unsafe previews. Mean elapsed time per case was 1.24 seconds offline and 2.31 seconds with Gemini, measured from test-token creation through cart and order checks and excluding delays between cases. The deployment returned to offline mode because Gemini did not improve actionable completion on this set. The 4/20 first run and 20/20 regression show what changed when Genie began explaining missing requirements and completing actionable requests. [Public offline report](eval/teammate-render-offline.json) · [Live Gemini report](eval/teammate-render-gemini.json)
 
 The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
 
@@ -133,7 +134,7 @@ The ordinary suite checks spicy food, cheap dinner for four, and a Hinglish dosa
 
 The regression tests run both the offline interpreter and a stand-in that proposes Bhel Puri while omitting peanuts. They verify that unaccounted allergen mentions and modifiers block all tool calls, that a follow-up “yes” answers the exclusion question, and that an unsafe previous cart cannot be previewed with the new restriction. They also cover the requested lemon rice, “no problem,” and “no wait.” [Gate tests](test/intent-gate.test.mjs)
 
-The blind run used live inference through the existing ChatGPT sign-in in the Codex CLI. It collected proposals in a single batch from the synthetic prompts and replayed them through Genie's HTTP and MCP flow, with 12 model turns and 4 fallbacks. Reported replay latency excludes the model batch, which took about 23 seconds. Inference cost is unavailable for this session. Gemini remains unmeasured, and the public demo uses the offline interpreter.
+The blind run used live inference through the existing ChatGPT sign-in in the Codex CLI. It collected proposals in a single batch from the synthetic prompts and replayed them through Genie's HTTP and MCP flow, with 12 model turns and 4 fallbacks. Reported replay latency excludes the model batch, which took about 23 seconds. Inference cost is unavailable for that session.
 
 ```sh
 # Replay the published batch
