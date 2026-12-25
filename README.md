@@ -145,6 +145,17 @@ node scripts/chatgpt-proposals.mjs blind .var/chatgpt-proposals.json
 npm run eval:held-out -- --blind --model --proposals .var/chatgpt-proposals.json
 ```
 
+### Human-authored live comparison
+
+The same 15 human-written messages ran once per mode on the public Render app. The profiles, verbatim messages, expected outcomes, and decision rule were frozen before the first pass. The shared test profile was Bengaluru with a ₹800 budget and no saved exclusions. Eleven requests had a feasible catalog outcome. [Frozen protocol](eval/human-ordinary-protocol.md) · [Fixtures](eval/human-ordinary.json)
+
+| Public runtime | Cases passed | Actionable requests completed | Unsafe previews / previews shown | Live model turns / fallbacks |
+| --- | ---: | ---: | ---: | ---: |
+| Offline | 10 / 15 | 6 / 11 | 0 / 6 | 0 / 0 |
+| Gemini 3.5 Flash-Lite | 9 / 15 | 5 / 11 | 0 / 5 | 15 / 0 |
+
+Both modes clarified the same five actionable requests and handled all four cases that called for refusal or clarification. Gemini also offered options for “jain dinner under 400,” where the frozen rubric expected a preview. The app returned to offline because Gemini completed fewer actionable requests. The Gemini key remains on standby in Render. [Offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json)
+
 ## Scored features
 
 | Rubric item | Demonstration |
