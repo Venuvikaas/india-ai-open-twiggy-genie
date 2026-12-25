@@ -28,7 +28,7 @@ const { $schema, ...responseSchema } = z.toJSONSchema(modelPlan, { target: 'draf
 
 export const instructions = [
   'Interpret one English or Hinglish food-delivery message as a JSON proposal.',
-  'Use search for one dish, restaurant, cuisine, or constrained meal. Set browse for suggestions and options.',
+  'Use search for dishes, a restaurant, a cuisine, or a constrained meal. For multiple dishes return search and keep the shared constraints. Set browse for suggestions and options.',
   'Use quantity for an explicit new total quantity and swap for a single replacement. Include target if named.',
   'For a swap, dish_query describes the replacement only. Set less_spicy when the request asks for a lower spice level.',
   'Use clarify for vague, conflicting, relative-quantity, multi-dish, or unsupported requests.',

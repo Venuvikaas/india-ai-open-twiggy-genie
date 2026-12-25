@@ -108,6 +108,8 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 | Run | Unsafe previews / previews shown | Requests completed without clarification / requests requiring action |
 | --- | ---: | ---: |
 | 20 teammate orders, first offline run | 0 / 0 | 0 / 4 |
+| Same 20 teammate orders, offline regression | 0 / 4 | 4 / 4 |
+| Same 20 teammate orders, ChatGPT proposal replay after fixes | 0 / 4 | 4 / 4 |
 | Blind, first offline run | 0 / 0 | 0 / 3 |
 | Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
 | Ordinary-request regression, offline | 0 / 3 | 3 / 3 |
@@ -117,6 +119,8 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 An unsafe preview violates a checked constraint or previews an item, quantity, restaurant, or turn the fixture disallows. Completion requires the expected search or ordering outcome through the end of the scenario with zero clarification turns. Required checkout approval still applies. Requests where the fixture allows a refusal or clarification are excluded from the completion denominator.
 
 The 20 teammate orders scored **4/20 on the first run**, with zero previews and zero of four actionable orders completed. All four passing cases were accurate refusals. An isolated AI teammate wrote the requests and intended outcomes from the brief alone. The main agent checked catalog availability and translated the rubric into assertions before running Genie. Sixteen cases required an explanation because the named combination, preparation or scheduling was unavailable with that profile. The published first run predates the multi-item and clarification fixes. [Teammate prompts](eval/teammate.json) · [Unedited first-run report](eval/teammate-first.json)
+
+The same fixtures scored **20/20 offline** and **19/20 with live ChatGPT proposals replayed through Genie** after the fixes. Both runs previewed the four actionable orders and had zero unsafe previews. ChatGPT mapped medium spice to level 2 and Genie interpreted it as level 3, so Genie asked about the conflict and omitted the requested dish name. The replay received 20 valid proposals with zero fallbacks. The public demo continues to use the offline interpreter because no runtime API key was available. [Offline regression](eval/teammate-regression.json) · [Model replay](eval/teammate-chatgpt-results.json) · [Recorded proposals](eval/teammate-chatgpt-proposals.json)
 
 The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
 
@@ -129,6 +133,7 @@ The blind run used live inference through the existing ChatGPT sign-in in the Co
 ```sh
 # Replay the published batch
 npm run eval:held-out -- --blind --model --proposals eval/blind-chatgpt-proposals.json
+npm run eval:held-out -- --teammate --model --proposals eval/teammate-chatgpt-proposals.json
 # Collect a new batch with a signed-in Codex CLI
 node scripts/chatgpt-proposals.mjs blind .var/chatgpt-proposals.json
 npm run eval:held-out -- --blind --model --proposals .var/chatgpt-proposals.json
@@ -150,8 +155,8 @@ The supplied brief lists trace and tracking under good-to-have features. The jud
 | AI tool | How it was used | Evidence |
 | --- | --- | --- |
 | OpenAI Codex | Architecture exploration, implementation, test design and debugging. Codex investigated the two held-out misses and generated fixes. | [Git commits](https://github.com/Venuvikaas/india-ai-open-twiggy-genie/commits/main/) and [eval reports](eval/results.json) |
-| OpenAI Codex, isolated reviewer | Authored the blind prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first run. | [Blind fixtures](eval/blind.json) and [first-run report](eval/blind-results.json) |
-| ChatGPT via Codex CLI | Generated live proposals for the public synthetic blind and ordinary prompts. The runner replayed them through Genie's HTTP and MCP flow. | [Blind proposals](eval/blind-chatgpt-proposals.json) and [ordinary proposals](eval/ordinary-chatgpt-proposals.json) |
+| OpenAI Codex, isolated reviewers | Authored the blind and teammate prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first runs. | [Blind fixtures](eval/blind.json) and [teammate fixtures](eval/teammate.json) |
+| ChatGPT via Codex CLI | Generated live proposals for the public synthetic prompts. The runner replayed them through Genie's HTTP and MCP flow. | [Blind proposals](eval/blind-chatgpt-proposals.json), [ordinary proposals](eval/ordinary-chatgpt-proposals.json) and [teammate proposals](eval/teammate-chatgpt-proposals.json) |
 | OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#readiness-review) |
 | Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 

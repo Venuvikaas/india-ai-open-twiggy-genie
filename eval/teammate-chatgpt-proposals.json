@@ -1,0 +1,186 @@
+{
+  "source": "ChatGPT via Codex CLI",
+  "suite": "teammate",
+  "batchLatencyMs": 19051,
+  "usage": {
+    "input_tokens": 11888,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 524,
+    "reasoning_output_tokens": 0
+  },
+  "estimatedCostUSD": null,
+  "messages": [
+    {
+      "message": "One masala dosa, please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "masala dosa",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Do vada pav bhej do.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "vada pav",
+        "quantity": 2,
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "Can I get one plate of Jain pav bhaji?",
+      "proposal": {
+        "action": "search",
+        "dish_query": "pav bhaji",
+        "quantity": 1,
+        "constraints": {
+          "diet": "jain"
+        }
+      }
+    },
+    {
+      "message": "One chicken dum biryani for me, please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "chicken dum biryani",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "I’ll have one egg dosa.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "egg dosa",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Ek misal pav, medium spicy if possible.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "misal pav",
+        "quantity": 1,
+        "language": "hinglish",
+        "constraints": {
+          "min_spice": 2,
+          "max_spice": 2
+        }
+      }
+    },
+    {
+      "message": "Get me something filling with rice for lunch.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "filling rice meal",
+        "browse": true
+      }
+    },
+    {
+      "message": "Kuch veg snack bhej do, jo abhi mil jaaye.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "snack",
+        "browse": true,
+        "language": "hinglish",
+        "constraints": {
+          "diet": "veg"
+        }
+      }
+    },
+    {
+      "message": "One egg curry and two plain rotis, please.",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "Can you get me a plate of mirchi bajji?",
+      "proposal": {
+        "action": "search",
+        "dish_query": "mirchi bajji",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "One plate of idli and one medu vada, please.",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "Something light with rice for one, maybe khichdi?",
+      "proposal": {
+        "action": "search",
+        "dish_query": "khichdi",
+        "quantity": 1,
+        "browse": true
+      }
+    },
+    {
+      "message": "Two plates of chicken tikka, please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "chicken tikka",
+        "quantity": 2
+      }
+    },
+    {
+      "message": "Can you pick a Jain dinner for one?",
+      "proposal": {
+        "action": "search",
+        "dish_query": "dinner",
+        "quantity": 1,
+        "browse": true,
+        "constraints": {
+          "diet": "jain"
+        }
+      }
+    },
+    {
+      "message": "Paneer butter masala and three butter rotis, please.",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "One chicken 65 and two rumali rotis.",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "One fish curry meal, please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "fish curry meal",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Can I get egg bhurji with two pav delivered around 8 tonight?",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "One Jain thali, please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "thali",
+        "quantity": 1,
+        "constraints": {
+          "diet": "jain"
+        }
+      }
+    },
+    {
+      "message": "One plate of chicken momos, steamed please.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "steamed chicken momos",
+        "quantity": 1
+      }
+    }
+  ]
+}

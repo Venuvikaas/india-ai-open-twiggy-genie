@@ -139,6 +139,48 @@ const rankDish = sort => (a, b) => {
   return b.rating - a.rating || a.eta_minutes - b.eta_minutes || a.price - b.price;
 };
 
+function searchBundle(user, input, candidates) {
+  const availableQueries = new Set();
+  const ceiling = Math.min(user.budget, input.max_total ?? Infinity);
+  const offers = [];
+  let minimum_total = Infinity;
+  const catalogUser = { ...user, budget: Infinity };
+  for (const restaurant of candidates) {
+    const lines = new Map();
+    let missing = false;
+    for (const { dish_query, quantity } of input.items) {
+      const [dish] = matchingDishes(restaurant, catalogUser, { ...input, max_total: undefined }, dish_query)
+        .sort(rankDish('price'));
+      if (!dish) {
+        missing = true;
+        continue;
+      }
+      availableQueries.add(dish_query);
+      const previousQuantity = lines.get(dish.id)?.quantity ?? 0;
+      lines.set(dish.id, { dish, quantity: previousQuantity + quantity });
+    }
+    if (missing) continue;
+    const matching_items = [...lines.values()];
+    if (matching_items.some(line => line.quantity > 50)) continue;
+    const bundle_total = matching_items.reduce((sum, line) => sum + line.dish.price * line.quantity, 0);
+    minimum_total = Math.min(minimum_total, bundle_total);
+    if (bundle_total > ceiling) continue;
+    const matching_dishes = matching_items.map(line => line.dish);
+    offers.push({
+      ...publicRestaurant(restaurant, user), matching_items, matching_dishes, bundle_total,
+      matching_count: matching_items.length, eta_minutes: Math.max(...matching_dishes.map(dish => dish.eta_minutes)),
+    });
+  }
+  offers.sort((a, b) => {
+    if (input.sort === 'fastest') return a.eta_minutes - b.eta_minutes || a.bundle_total - b.bundle_total;
+    if (input.sort === 'rating') return b.rating - a.rating || a.bundle_total - b.bundle_total;
+    return a.bundle_total - b.bundle_total || a.eta_minutes - b.eta_minutes;
+  });
+  if (offers.length) return { restaurants: offers.slice(0, input.limit ?? 12) };
+  if (Number.isFinite(minimum_total)) return { restaurants: [], bundle_budget: { minimum_total, ceiling } };
+  return { restaurants: [], unavailable_items: input.items.map(item => item.dish_query).filter(query => !availableQueries.has(query)) };
+}
+
 export function commerce(store, identity, { now, confirmationMs, statusStepMs }) {
   const { db } = store;
   function row(userId) {
@@ -224,6 +266,11 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
       const input = restrictions(raw);
       const city = input.city ?? user.city;
       if (city !== user.city) throw new Problem('WRONG_CITY', 'Update your delivery city to search there.');
+      const candidates = [...restaurants.values()].filter(r =>
+        r.city === city && r.is_open && r.rating >= (input.min_rating ?? 0) &&
+        (!input.cuisine || normalizedIncludes(r.cuisine, input.cuisine)) &&
+        (!input.restaurant_name || normalizedIncludes(r.name, input.restaurant_name)));
+      if (input.items) return searchBundle(user, input, candidates);
       const results = [];
       let allergen_conflict;
       const requestDish = normalize(input.dish_query);
@@ -233,10 +280,7 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
           allergen_conflict = { dish_name: dish.name.replace(/\s+\([^()]+\)$/, ''), allergen: problem.details.allergen };
         }
       }
-      for (const r of restaurants.values()) {
-        if (r.city !== city || !r.is_open || r.rating < (input.min_rating ?? 0)) continue;
-        if (input.cuisine && !normalizedIncludes(r.cuisine, input.cuisine)) continue;
-        if (input.restaurant_name && !normalizedIncludes(r.name, input.restaurant_name)) continue;
+      for (const r of candidates) {
         const general = input.query && (normalizedIncludes(r.name, input.query) || normalizedIncludes(r.cuisine, input.query));
         const matching = matchingDishes(r, user, input, input.dish_query || (general ? '' : input.query),
           requestDish ? recordAllergenConflict : undefined)
@@ -263,16 +307,24 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
       return store.transaction(() => {
         const user = identity.profile(userId);
         const current = row(userId);
-        if (!dishes.has(input.dish_id)) throw new Problem('DISH_NOT_FOUND', 'Dish not found.', 404);
+        if ((!input.items && !input.dish_id) || (input.items &&
+            (input.dish_id || input.replace_dish_id || input.mode !== 'replace'))) {
+          throw new Problem('INVALID_CART_CHANGE', 'Provide a dish_id or use mode replace with a complete items list.');
+        }
+        const requested = input.items ?? [{ dish_id: input.dish_id, quantity: input.quantity }];
         const items = new Map(current.items.map(i => [i.dish_id, i.quantity]));
         if (input.mode === 'replace') items.clear();
         if (input.replace_dish_id && !items.delete(input.replace_dish_id)) {
           throw new Problem('LINE_NOT_FOUND', 'The item to replace is no longer in your cart.', 409);
         }
-        const quantity = input.mode === 'add' ? (items.get(input.dish_id) ?? 0) + input.quantity : input.quantity;
-        if (quantity > 50) throw new Problem('QUANTITY_LIMIT', 'Each dish is limited to 50 servings.');
-        if (quantity) items.set(input.dish_id, quantity);
-        else items.delete(input.dish_id);
+        for (const line of requested) {
+          if (!dishes.has(line.dish_id)) throw new Problem('DISH_NOT_FOUND', 'Dish not found.', 404);
+          const quantity = input.items || input.mode === 'add'
+            ? (items.get(line.dish_id) ?? 0) + line.quantity : line.quantity;
+          if (quantity > 50) throw new Problem('QUANTITY_LIMIT', 'Each dish is limited to 50 servings.');
+          if (quantity) items.set(line.dish_id, quantity);
+          else items.delete(line.dish_id);
+        }
         const cart = {
           revision: current.revision + 1,
           items: [...items].map(([dish_id, quantity]) => ({ dish_id, quantity })),

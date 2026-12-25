@@ -93,6 +93,8 @@ export const search = z.object({
   query: z.string().trim().max(200).optional().describe('Restaurant name, dish name or cuisine'),
   restaurant_name: z.string().trim().max(200).optional(),
   dish_query: z.string().trim().max(200).optional(),
+  items: z.array(z.object({ dish_query: z.string().trim().min(1).max(200), quantity: qty.min(1) }))
+    .min(2).max(12).optional().describe('Dishes and quantities that must be available together from one restaurant'),
   city: city.optional(),
   cuisine: z.string().trim().max(100).optional(),
   quantity: qty.min(1).optional(),
@@ -101,7 +103,9 @@ export const search = z.object({
 });
 export const menu = z.object({ ...filters, restaurant_id: id, limit: limit.optional() });
 export const add = z.object({
-  dish_id: id,
+  dish_id: id.optional().describe('Required for a single-dish add, set or swap'),
+  items: z.array(z.object({ dish_id: id, quantity: qty.min(1) })).min(1).max(12)
+    .optional().describe('Complete new cart. Use mode replace and omit dish_id and replace_dish_id'),
   quantity: qty.default(1),
   mode: z.enum(['add', 'set', 'replace']).default('add')
     .describe('add increments, set replaces the quantity (0 removes), replace starts a new cart with this dish'),

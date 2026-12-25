@@ -16,6 +16,8 @@ const previewResult = z.object({
 const foundRestaurant = z.object({
   ...s.restaurant.shape,
   matching_dishes: z.array(s.dish), matching_count: z.number(), eta_minutes: z.number(),
+  matching_items: z.array(z.object({ dish: s.dish, quantity: z.number().int() })).optional(),
+  bundle_total: z.number().optional(),
 });
 
 const tools = {
@@ -23,10 +25,12 @@ const tools = {
     z.object({
       restaurants: z.array(foundRestaurant),
       allergen_conflict: z.object({ dish_name: z.string(), allergen: z.string() }).optional(),
+      unavailable_items: z.array(z.string()).optional(),
+      bundle_budget: z.object({ minimum_total: z.number(), ceiling: z.number() }).optional(),
     }), 'search', { readOnlyHint: true }],
   get_menu: ['Get profile-compatible dishes from a restaurant menu.', s.menu,
     z.object({ restaurant: s.restaurant, dishes: z.array(s.dish) }), 'menu', { readOnlyHint: true }],
-  add_to_cart: ['Add, set, remove, or atomically replace a dish. Pass request constraints. The entire cart is checked.',
+  add_to_cart: ['Add, set, remove, or swap a dish, or replace the whole cart with items in one transaction. Pass request constraints. The entire cart is checked.',
     s.add, cartResult, 'add', { destructiveHint: true }],
   view_cart: ['Read the current cart, total, estimated delivery and active constraints.',
     s.empty, cartResult, 'view', { readOnlyHint: true }],

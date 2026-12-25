@@ -123,6 +123,67 @@ test('add rejects allergen, diet, quantity budget and closed restaurants without
   });
 });
 
+test('a batch search and atomic replacement enforce restrictions on the complete cart', async () => {
+  await withClient({ ...veg, budget: 1200, allergens: ['gluten'] }, async tool => {
+    const initial = await tool('add_to_cart', { dish_id: 'D0001' });
+    const items = [{ dish_id: 'D0008', quantity: 1 }, { dish_id: 'D0005', quantity: 2 }];
+    const replace = (lines, constraints) => tool('add_to_cart', { mode: 'replace', items: lines, constraints });
+    await assert.rejects(replace([{ ...items[0] }, { dish_id: 'D0003', quantity: 1 }]), { code: 'ALLERGEN_CONFLICT' });
+    await assert.rejects(replace([{ ...items[0] }, { dish_id: 'D0002', quantity: 1 }]), { code: 'DIET_CONFLICT' });
+    await assert.rejects(replace([{ ...items[0] }, { dish_id: 'D2101', quantity: 1 }]), { code: 'SINGLE_RESTAURANT' });
+    await assert.rejects(replace(items, { max_total: 800 }), { code: 'BUDGET_EXCEEDED' });
+    await assert.rejects(replace(items, { max_eta_minutes: 1 }), { code: 'ETA_EXCEEDED' });
+    assert.deepEqual((await tool('view_cart')).cart, initial.cart);
+    const found = await tool('search_restaurants', {
+      items: [{ dish_query: 'masala dosa', quantity: 1 }, { dish_query: 'idli sambar', quantity: 2 }],
+      max_total: 1000, max_eta_minutes: 60,
+    });
+    const cheapest = found.restaurants[0];
+    assert.ok(cheapest.bundle_total <= 1000);
+    assert.ok(cheapest.matching_items.every(line => line.dish.restaurant_id === cheapest.id &&
+      line.dish.eta_minutes <= 60 && !line.dish.allergens.includes('gluten')));
+    const changed = await replace(items, { max_total: 1000 });
+    assert.equal(changed.cart.revision, initial.cart.revision + 1);
+    assert.deepEqual(changed.cart.items.map(line => [line.id, line.quantity]), [['D0008', 1], ['D0005', 2]]);
+  });
+});
+
+test('Genie previews both requested dishes or explains the combined budget', async () => {
+  const message = 'One masala dosa and two idli sambar';
+  const smallBudget = await token();
+  const rejected = await turn(smallBudget, message);
+  assert.equal(rejected.kind, 'refusal');
+  assert.match(rejected.text, /₹816.*₹500/);
+  assert.deepEqual((await api('/api/cart', { token: smallBudget })).body.cart.items, []);
+
+  const bearer = await token({ ...veg, budget: 1000 });
+  const preview = await turn(bearer, message + ' under ₹1,000, no peanuts');
+  assert.equal(preview.kind, 'preview');
+  assert.equal(preview.preview.cart.total, 816);
+  assert.deepEqual(preview.preview.cart.items.map(item => item.quantity), [1, 2]);
+  assert.equal(new Set(preview.preview.cart.items.map(item => item.restaurant_id)).size, 1);
+  assert.match(preview.preview.cart.items[0].name, /^Masala Dosa/);
+  assert.match(preview.preview.cart.items[1].name, /^Idli Sambar/);
+  assert.deepEqual((await api('/api/orders', { token: bearer })).body.orders, []);
+  const ordered = await turn(bearer, 'yes');
+  assert.equal(ordered.kind, 'ordered');
+  assert.deepEqual(ordered.order.cart.items, preview.preview.cart.items);
+});
+
+test('agreeing to immediate delivery creates a new preview and needs its own approval', async () => {
+  const bearer = await token({ ...veg, budget: 1000 });
+  assert.equal((await turn(bearer, 'One medu vada, please.')).kind, 'preview');
+  const scheduled = await turn(bearer, 'Masala dosa, but deliver after 8pm');
+  assert.equal(scheduled.kind, 'clarification');
+  assert.match(scheduled.text, /can’t schedule deliveries/i);
+  assert.doesNotMatch(scheduled.stream, /event: tool/);
+  const revised = await turn(bearer, 'yes');
+  assert.equal(revised.kind, 'preview');
+  assert.match(revised.preview.cart.items[0].name, /^Masala Dosa/);
+  assert.deepEqual((await api('/api/orders', { token: bearer })).body.orders, []);
+  assert.equal((await turn(bearer, 'yes')).kind, 'ordered');
+});
+
 test('confirmations expire, bind to account and cart revision, and settle only once', async () => {
   await withClient({ ...veg, budget: 2000 }, async (tool, bearer) => {
     await assert.rejects(tool('place_order', { confirmation_id: 'invented' }), { code: 'INVALID_CONFIRMATION' });

@@ -10,6 +10,8 @@
 
 The signature moment is approving a preview after a conflicting or stale action fails in an independent client. Keep the same flow ready on localhost. The bundled dataset and intent interpreter work offline after dependency installation.
 
+For a multi-item demonstration, use a Bengaluru vegetarian profile with a ₹1,000 budget. Ask **One masala dosa and two idli sambar** and show the single ₹816 cart. Then ask **Masala dosa, but deliver after 8pm**. The first **yes** accepts a preview for immediate delivery. A second **yes** approves that preview.
+
 ## Judge questions
 
 **Why does the confirmation ID live in code?** The server binds it to the user, exact cart revision, channel, expiry and approval stage. The transaction consumes the ID and creates the order together. A real account's external assistant queues a request for approval in Genie's Orders dialog. Synthetic eval accounts retain the direct flow.

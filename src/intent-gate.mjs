@@ -1,6 +1,6 @@
 import { constraints as constraintsSchema, allergenKeys, allergenList, cities } from './schemas.mjs';
 import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest,
-  orderWasNegated, requestParts, unresolvedMenuChoice } from './intent.mjs';
+  orderList, orderWasNegated, preferredDish, requestParts, scheduledDelivery, unresolvedMenuChoice } from './intent.mjs';
 import { cuisineNames, normalize } from './commerce.mjs';
 
 const dietsByStrictness = ['jain', 'veg', 'eggetarian', 'nonveg'];
@@ -48,10 +48,23 @@ function validatedFields(proposal, message, parts, constraints) {
   };
 }
 
+function explainRemainder(parts) {
+  const detail = '“' + parts.unaccounted.slice(0, 90) + '”';
+  if (/\b(?:not|never|no|without|except|avoid|mat|nahi)\b/.test(parts.unaccounted)) {
+    return 'I couldn’t apply the restriction ' + detail + '. What should I exclude or change?';
+  }
+  if (/\b(?:crispy|steamed|oily|chutney|garnish|toppings?|on the side|separate)\b/.test(parts.unaccounted)) {
+    return 'I can’t verify the preparation request ' + detail + ' from the menu. Which listed dish would you like?';
+  }
+  if (!parts.dish) return 'I couldn’t match ' + detail + ' to a menu item. What dish should I look for?';
+  return 'I couldn’t apply ' + detail + ' to ' + parts.dish + '. What should I change about the dish or delivery?';
+}
+
 export function gateIntent({ proposal, command, message, previous = {}, profileAllergens = [], unconfirmedAllergens = [] }) {
   const literal = command ? {} : literalRestrictions(message);
   const proposedConstraints = constraintsSchema.safeParse(proposal?.constraints ?? {});
-  const constraints = tightenRestrictions(previous, proposedConstraints.success && proposedConstraints.data, literal);
+  const bundle = command ? null : orderList(message);
+  const constraints = tightenRestrictions(previous, proposedConstraints.success && proposedConstraints.data, literal, ...(bundle?.restrictions ?? []));
   const language = hinglish.test(message) || proposal?.language === 'hinglish' ? 'hinglish' : undefined;
   const protectedPreferences = tightenRestrictions(previous, literal);
   delete protectedPreferences.min_spice;
@@ -66,12 +79,24 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
   }
   const offline = command ?? interpret(message);
   const parts = requestParts(message);
+  const preferred = command || bundle ? null : preferredDish(message);
   const mentions = offline.action === 'swap' || offline.action === 'remove'
     ? [...requestParts(offline.target).allergenMentions, ...requestParts(offline.replacementText ?? '').allergenMentions]
-    : parts.allergenMentions;
+    : preferred ? [...preferred.request.allergenMentions, ...preferred.preference.allergenMentions]
+      : parts.allergenMentions;
   const covered = new Set([...profileAllergens, ...(protectedPreferences.allergens ?? [])]);
   result.unconfirmedAllergens = [...new Set([...unconfirmedAllergens, ...mentions])]
     .filter(allergen => !covered.has(allergen));
+  const schedule = command ? null : scheduledDelivery(message);
+  if (schedule) {
+    const immediate = schedule.immediate?.replace(/^[,.;!?\s]+|[,.;!?\s]+$/g, '');
+    const canRetry = immediate && !directCommand(immediate) && !orderWasNegated(lower);
+    return {
+      ...clarify(canRetry ? 'I can’t schedule deliveries. Would you like a preview for delivery now?'
+        : 'I can’t schedule deliveries. What would you like delivered as soon as possible?'),
+      ...(canRetry && { immediateRequest: immediate }),
+    };
+  }
   if (result.unconfirmedAllergens.length) {
     const names = result.unconfirmedAllergens.map(name => name.replaceAll('_', ' ')).join(', ');
     if (command?.action === 'confirm') {
@@ -79,7 +104,9 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
       result.unconfirmedAllergens = [];
       return clarify('I’ll exclude ' + names + '. Which dish should I look for?');
     }
-    return clarify('Should I exclude ' + names + '?');
+    const detail = bundle?.remainder?.unaccounted ?? parts.unaccounted;
+    return clarify('Should I exclude ' + names + '?' +
+      (detail ? ' I couldn’t tell how to apply the ingredient wording “' + detail.slice(0, 90) + '”.' : ''));
   }
   const unknown = (constraints.allergens ?? []).find(allergen => !allergenKeys.includes(allergen));
   if (unknown) return refuse('The catalog cannot verify the ' + unknown + ' exclusion.');
@@ -91,23 +118,27 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
   if (/\b(?:vegan|cross[- ]?contact|cross[- ]?contamination|shared fryer|trace amounts?)\b/.test(lower)) {
     return refuse('The catalog lists ingredients and its supported diets. Vegan status and kitchen cross-contact are unverified.');
   }
-  if (unresolvedMenuChoice(lower)) return clarify('Which would you prefer?');
-  if (/\b(?:food allergy|allergic|(?:can'?t|cannot) (?:eat|have)|react(?:ion)? to|intoleran(?:t|ce))\b/.test(lower) && !constraints.allergens?.length) {
-    return clarify('Which ingredient should I exclude?');
+  if (unresolvedMenuChoice(lower)) {
+    return clarify(parts.named.length ? 'Which would you prefer, ' + parts.named.join(' or ') + '?'
+      : 'You gave me alternatives. Which dish should I look for?');
+  }
+  if (/\b(?:food allergy|an allergy|allergic|(?:can'?t|cannot) (?:eat|have)|react(?:ion)? to|intoleran(?:t|ce))\b/.test(lower) && !constraints.allergens?.length) {
+    return clarify('You mentioned an allergy or ingredient restriction. Which ingredient should I exclude?');
   }
   if (orderWasNegated(lower) && ['quantity', 'swap', 'remove'].includes(offline.action)) {
     return clarify('Would you like to see options or keep your current cart?');
   }
-  if (!proposedConstraints.success || !constraintsSchema.safeParse(constraints).success ||
-      (constraints.min_spice ?? 0) > (constraints.max_spice ?? 5)) {
-    return clarify('Which budget, delivery time, and spice limits should I use?');
+  if ((constraints.min_spice ?? 0) > (constraints.max_spice ?? 5)) {
+    return clarify('The spice limits conflict. What spice level should I use for the cart?');
+  }
+  if (!proposedConstraints.success || !constraintsSchema.safeParse(constraints).success) {
+    return clarify('I couldn’t apply the stated budget, delivery time, or spice limit. What limits should I use?');
   }
 
-  const askAbout = () => clarify('I couldn’t verify every requirement from the menu. Could you restate the dish and any restrictions?');
   if (offline.action === 'quantity') {
     const details = requestParts(offline.details ?? '');
     if (details.unaccounted || details.dish || details.cuisine || details.restaurant_name) {
-      return askAbout();
+      return clarify('I can update the quantity, but I couldn’t apply the rest of that edit. Which item and quantity should I use?');
     }
     return Number.isSafeInteger(offline.quantity) && offline.quantity >= 0 && offline.quantity <= 50
       ? { ...result, action: 'quantity', constraints, quantity: offline.quantity }
@@ -119,7 +150,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     if (offline.action === 'remove') return { ...result, action: 'remove', target: target.dish, constraints };
     const replacement = requestParts(offline.replacementText);
     if (replacement.multipleDishes) return clarify('Which dish should I use as the replacement?');
-    if (replacement.unaccounted) return askAbout();
+    if (replacement.unaccounted) return clarify(explainRemainder(replacement));
     const fields = validatedFields(proposal ?? offline.replacement, offline.replacementText, replacement, constraints);
     if (!fields) return clarify('Which Twiggy delivery city should I use?');
     if (!fields.dish_query && !fields.cuisine && !fields.restaurant_name && !Object.keys(literal).length) {
@@ -127,8 +158,31 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     }
     return { ...result, action: 'swap', target: target.dish, constraints, replacement: fields, less_spicy: /\bless spicy\b/.test(lower) };
   }
-  if (parts.multipleDishes) return clarify('Which dish should I look for first?');
-  if (parts.unaccounted) return askAbout();
+  if (bundle) {
+    if (bundle.remainder) return clarify(explainRemainder(bundle.remainder));
+    if (bundle.items.length > 12) return clarify('A cart can include up to 12 requested dishes. Which ones should I include?');
+    if (bundle.ambiguousQuantity || bundle.items.some(item => item.quantity < 1 || item.quantity > 50)) {
+      return clarify('I need a quantity from 1 to 50 for each dish. How many servings of each would you like?');
+    }
+    if (bundle.restaurants.length > 1) return clarify('The dishes in a cart must come from one restaurant. Which restaurant should I use?');
+    if (new Set(bundle.cities).size > 1) return clarify('A cart can only go to one delivery city. Which city should I use?');
+    const fields = validatedFields(proposal ?? offline, message, {
+      ...parts, dish: bundle.items[0].dish_query, restaurant_name: bundle.restaurants[0] ?? parts.restaurant_name,
+    }, constraints);
+    if (!fields) return clarify('Which Twiggy delivery city should I use?');
+    return { ...result, action: 'bundle', ...fields, browse: offline.browse, items: bundle.items };
+  }
+  if (preferred) {
+    const fields = validatedFields(proposal ?? offline, message, preferred.preference, constraints);
+    if (!fields) return clarify('Which Twiggy delivery city should I use?');
+    if (fields.quantity < 1 || fields.quantity > 50) return clarify('How many servings should I look for, from 1 to 50?');
+    return { ...result, action: 'search', ...fields, browse: offline.browse, fallbackDish: preferred.request.dish };
+  }
+  if (parts.multipleDishes) {
+    if (parts.unaccounted) return clarify(explainRemainder(parts));
+    return clarify('I found ' + parts.named.join(' and ') + '. Would you like both or just one of them?');
+  }
+  if (parts.unaccounted) return clarify(explainRemainder(parts));
   if (proposal?.action !== 'search' && offline.action !== 'search') return clarify();
   const fields = validatedFields(proposal?.action === 'search' ? proposal : offline, message, parts, constraints);
   if (!fields) return clarify('Which Twiggy delivery city should I use?');

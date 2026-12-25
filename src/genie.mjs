@@ -1,4 +1,5 @@
 import { normalize } from './commerce.mjs';
+import { directCommand } from './intent.mjs';
 import { planTurn, tightenRestrictions } from './intent-gate.mjs';
 import { callTool, connectMcp } from './mcp.mjs';
 import { Problem } from './store.mjs';
@@ -7,7 +8,7 @@ const rupees = value => '₹' + value.toLocaleString('en-IN');
 const matchItem = (item, query) => normalize(item.name).includes(normalize(query));
 const summary = cart => cart.items.map(i => i.quantity + ' × ' + i.name).join(', ')
   + ' from ' + cart.restaurant.name + ' · ' + rupees(cart.total) + ' · about ' + cart.eta_minutes + ' min';
-const textAdvice = 'What would help me narrow it down: a dish, a cuisine, a budget, or an ETA?';
+const textAdvice = 'I need a dish, cuisine, or preference to search the menu. What would you like to order?';
 const clarification = text => ({ kind: 'clarification', text });
 const refusal = text => ({ kind: 'refusal', text });
 
@@ -16,7 +17,11 @@ export function genie(store, endpoint, { model, now }) {
   return async ({ userId, token, profileAllergens }, message, emit) => {
     const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
     const state = row ? JSON.parse(row.state) : {};
-    const plan = await planTurn(message, { model, now: now(), previous: state.restrictions,
+    const retryNow = state.immediateRequest && (directCommand(message)?.action === 'confirm' ||
+      ['order now', 'deliver now'].includes(normalize(message)));
+    const requestMessage = retryNow ? state.immediateRequest : message;
+    delete state.immediateRequest;
+    const plan = await planTurn(requestMessage, { model, now: now(), previous: state.restrictions,
       unconfirmedAllergens: state.unconfirmedAllergens, profileAllergens, emit });
     state.restrictions = plan.protectedPreferences;
     state.unconfirmedAllergens = plan.unconfirmedAllergens;
@@ -102,14 +107,18 @@ export function genie(store, endpoint, { model, now }) {
         ...constraints,
         quantity, sort,
       };
-      const { restaurants, allergen_conflict } = await tool('search_restaurants', filters);
+      let result = await tool('search_restaurants', filters);
+      if (!result.restaurants.length && request.fallbackDish && request.fallbackDish !== dish_query) {
+        result = await tool('search_restaurants', { ...filters, dish_query: request.fallbackDish });
+      }
+      const { restaurants, allergen_conflict } = result;
       if (!restaurants.length) {
         if (allergen_conflict) {
           const { dish_name, allergen } = allergen_conflict;
           return refusal('The ' + dish_name + ' I found is listed with ' + allergen.replaceAll('_', ' ')
             + ', so I’ll keep it out of your cart. Would you like something else?');
         }
-        const target = dish_query || restaurant_name || cuisine || 'a dish';
+        const target = [dish_query, request.fallbackDish].filter(Boolean).join(' or ') || restaurant_name || cuisine || 'a dish';
         return refusal('I couldn’t find ' + target + ' that fits your diet, exclusions, budget and delivery filters. Would you like to try another dish or restaurant?');
       }
       state.options = restaurants.slice(0, 3).map(r => ({ restaurant: r.name, ...r.matching_dishes[0] }));
@@ -128,19 +137,55 @@ export function genie(store, endpoint, { model, now }) {
         ?? restaurants.flatMap(r => r.matching_dishes).find(d => d.id !== edit.replace_dish_id);
       if (!best) return refusal('I couldn’t find a different dish that fits the current cart constraints.');
       await tool('add_to_cart', { dish_id: best.id, mode: edit.replace_dish_id ? 'set' : 'replace', quantity, constraints, ...edit });
-      const result = await makePreview();
+      const preview = await makePreview();
       if (constraints.allergens?.length) {
-        result.text = 'This matches your ' + constraints.allergens.map(a => a.replaceAll('_', ' ')).join(', ')
-          + ' exclusions in the catalog. ' + result.text;
+        preview.text = 'This matches your ' + constraints.allergens.map(a => a.replaceAll('_', ' ')).join(', ')
+          + ' exclusions in the catalog. ' + preview.text;
       }
-      return result;
+      return preview;
+    }
+
+    async function discoverBundle(request) {
+      const { items, city, cuisine, restaurant_name, constraints, sort, browse } = request;
+      const { restaurants, bundle_budget, unavailable_items } = await tool('search_restaurants', {
+        items, city, cuisine, restaurant_name, ...constraints, sort,
+      });
+      if (!restaurants.length) {
+        const requested = items.map(item => item.dish_query).join(' and ');
+        if (bundle_budget) {
+          return refusal('The cheapest cart with ' + requested + ' is ' + rupees(bundle_budget.minimum_total)
+            + ', above your ' + rupees(bundle_budget.ceiling) + ' limit. Would you like to change the quantities?');
+        }
+        if (unavailable_items?.length) {
+          return refusal('I couldn’t find ' + unavailable_items.join(' and ')
+            + ' that meets your restrictions at an open restaurant. Would you like to change those items?');
+        }
+        return refusal('No open restaurant can fulfill ' + requested
+          + ' together under your filters. Would you like to change the combination?');
+      }
+      const offers = restaurants.slice(0, 3).map(restaurant => ({
+        restaurant: restaurant.name, total: restaurant.bundle_total, eta: restaurant.eta_minutes,
+        items: restaurant.matching_items.map(({ dish, quantity }) => ({ dish_id: dish.id, quantity })),
+      }));
+      if (browse) {
+        state.options = offers;
+        state.request = { constraints };
+        return {
+          kind: 'options',
+          text: offers.map((offer, index) => (index + 1) + '. ' + offer.restaurant + ' · '
+            + rupees(offer.total) + ' · ' + offer.eta + ' min').join('\n') + '\nWhich restaurant should I preview?',
+        };
+      }
+      await tool('add_to_cart', { mode: 'replace', items: offers[0].items, constraints });
+      return makePreview();
     }
 
     async function editCart(edit) {
       const { cart } = await tool('view_cart');
       if (!cart.items.length) return clarification('Your cart is empty. What would you like to add first?');
       const matches = edit.target ? cart.items.filter(item => matchItem(item, edit.target)) : cart.items;
-      if (matches.length !== 1) return clarification('Which item in your cart should I change?');
+      if (matches.length !== 1) return clarification('The cart contains ' + cart.items.map(item => item.name).join(' and ')
+        + '. Which item should I change?');
       const item = matches[0];
       if (edit.action === 'swap') {
         const constraints = tightenRestrictions(cart.constraints, edit.replacement.constraints, edit.constraints);
@@ -164,6 +209,7 @@ export function genie(store, endpoint, { model, now }) {
         case 'clarify':
           state.pending = null;
           state.options = null;
+          if (plan.immediateRequest) state.immediateRequest = plan.immediateRequest;
           return clarification(plan.text ?? (inHinglish ? 'Aapko kaunsi dish, cuisine ya budget chahiye?' : textAdvice));
         case 'refuse':
           state.pending = null;
@@ -194,10 +240,14 @@ export function genie(store, endpoint, { model, now }) {
           state.pending = null;
           const option = state.options?.[plan.index - 1];
           if (!option) return clarification('Which dish or cuisine should I look for?');
-          await tool('add_to_cart', { dish_id: option.id, mode: 'replace', ...state.request,
+          await tool('add_to_cart', { ...(option.items ? { items: option.items } : { dish_id: option.id }), mode: 'replace', ...state.request,
             constraints: tightenRestrictions(state.request.constraints, plan.constraints) });
           return makePreview();
         }
+        case 'bundle':
+          state.pending = null;
+          state.options = null;
+          return discoverBundle(plan);
         default:
           state.pending = null;
           state.options = null;

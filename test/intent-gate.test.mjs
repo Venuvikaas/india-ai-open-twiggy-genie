@@ -94,6 +94,10 @@ test('model proposals cannot relax constraints or cause an order without a liter
       async interpret(text) {
         modelCalls++;
         if (text.startsWith('Please go')) return { proposal: { action: 'confirm' }, telemetry: {} };
+        if (text.startsWith('One masala dosa')) return {
+          proposal: { action: 'search', dish_query: 'masala dosa', constraints: { allergens: ['peanut'], max_total: 950 } },
+          telemetry: {},
+        };
         return {
           proposal: { action: 'search', constraints: { max_total: 950, max_eta_minutes: 120, max_spice: 5, diet: 'nonveg' } },
           telemetry: { input_tokens: 15, output_tokens: 12, estimated_cost_usd: 0 },
@@ -129,6 +133,11 @@ test('model proposals cannot relax constraints or cause an order without a liter
     assert.equal((await chat('checkout')).kind, 'preview');
     assert.equal((await chat('yes')).kind, 'ordered');
     assert.equal(modelCalls, 2);
+    const bundle = await chat('One masala dosa and two idli sambar under ₹900');
+    assert.equal(bundle.kind, 'preview');
+    assert.deepEqual(bundle.preview.cart.items.map(item => item.quantity), [1, 2]);
+    assert.ok(bundle.preview.cart.total < 900);
+    assert.equal(modelCalls, 3);
   } finally { await server.close(); }
 });
 
