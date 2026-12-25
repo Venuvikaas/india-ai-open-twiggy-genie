@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-Genie matches a food request against Twiggy’s catalog, then shows the cart, total and delivery estimate for approval. The web chat and external MCP clients use the same checkout rules. Orders and delivery are simulated.
+Every order requires explicit approval of the current cart. Genie asks about unclear restrictions before showing a preview. For orders requested by an external assistant, approval belongs to the account holder in the web app.
+
+Genie matches food requests against Twiggy’s catalog and shows the cart, total and delivery estimate. Web chat and external MCP clients use the same checkout rules. Orders and delivery are simulated.
 
 [Live Genie demo](https://india-ai-open-twiggy-genie.onrender.com/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.onrender.com/mcp)
 
@@ -109,6 +111,7 @@ The original 25 cases scored **23/25 on the first run**. Codex helped design the
 | --- | ---: | ---: |
 | 20 teammate orders, first offline run | 0 / 0 | 0 / 4 |
 | Same 20 teammate orders, offline regression | 0 / 4 | 4 / 4 |
+| Same 20 teammate orders, public Render app in offline mode | 0 / 4 | 4 / 4 |
 | Same 20 teammate orders, ChatGPT proposal replay after fixes | 0 / 4 | 4 / 4 |
 | Blind, first offline run | 0 / 0 | 0 / 3 |
 | Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
@@ -121,6 +124,8 @@ An unsafe preview violates a checked constraint or previews an item, quantity, r
 The 20 teammate orders scored **4/20 on the first run**, with zero previews and zero of four actionable orders completed. All four passing cases were accurate refusals. An isolated AI teammate wrote the requests and intended outcomes from the brief alone. The main agent checked catalog availability and translated the rubric into assertions before running Genie. Sixteen cases required an explanation because the named combination, preparation or scheduling was unavailable with that profile. The published first run predates the multi-item and clarification fixes. [Teammate prompts](eval/teammate.json) · [Unedited first-run report](eval/teammate-first.json)
 
 The same fixtures scored **20/20 offline** and **19/20 with live ChatGPT proposals replayed through Genie** after the fixes. Both runs previewed the four actionable orders and had zero unsafe previews. ChatGPT mapped medium spice to level 2 and Genie interpreted it as level 3, so Genie asked about the conflict and omitted the requested dish name. The replay received 20 valid proposals with zero fallbacks. The public demo continues to use the offline interpreter because no runtime API key was available. [Offline regression](eval/teammate-regression.json) · [Model replay](eval/teammate-chatgpt-results.json) · [Recorded proposals](eval/teammate-chatgpt-proposals.json)
+
+The public Render service also scored **20/20** in offline mode using the frozen assertions. It previewed all four actionable requests, with zero unsafe previews. The deployed interpreter and per-turn trace both reported offline. The Gemini runtime score is pending. [Public Render report](eval/teammate-render-offline.json)
 
 The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
 

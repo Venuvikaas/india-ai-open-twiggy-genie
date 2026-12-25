@@ -2,13 +2,15 @@
 
 ## Four-minute walkthrough
 
-1. **0:00–0:35 · The request.** In a Bengaluru test profile, type **I have a peanut allergy, get me lemon rice** and show the catalog refusal. Choose **Spicy under ₹300** to combine delivery time, price, diet and the allergen exclusion.
-2. **0:35–1:25 · Inspect the result.** Expand the trace. Follow search, cart mutation and preview. Show the quantity, total, ETA and confirmation control. Type **make it two** to show the budget refusal. Type **checkout** to preview the cart again.
-3. **1:25–2:20 · Compare clients.** In MCP Inspector, use a separate Bengaluru vegetarian token with budget ₹1,000. Try adding `D0002` and show the diet refusal. Add `D0001`, preview, then add a second serving. Attempt placement with the original ID and show the stale-preview refusal.
-4. **2:20–3:15 · Finish the order.** Return to Genie and click **Yes, place order**. Show the cleared cart and live timeline. Explain that checkout consumes approval and creates the order inside one transaction.
-5. **3:15–4:05 · Show evidence.** Present unsafe previews and requests completed without clarification. The ordinary regression previews all three actionable requests. The blind ChatGPT run completed zero of three and produced zero previews. If time permits, run the separate ₹2,058 order flow with available inventory.
+1. **0:00–0:35 · Approval and restrictions.** Open with “Every order requires approval of the current cart. Genie asks about unclear restrictions before showing a preview. When an external assistant requests an order, the person confirms it in Genie.”
+2. **0:35–1:20 · Show the clarification.** Use a fresh Bengaluru vegetarian demo profile with a ₹1,000 budget and no saved allergens. Type **Peanuts make me ill, get Bhel Puri**. Say “Genie noticed peanuts and stopped before it searched or touched the cart. My first ‘yes’ means exclude peanuts.” Then ask **One masala dosa and two idli sambar** and show the ₹816 preview, the two quantities and the tool trace.
+3. **1:20–2:30 · Show external approval.** Use a separate web demo profile and its external assistant token in MCP Inspector. Add `D0001`, preview, and call `place_order`. Show the approval request under **Orders**. Say “The assistant can request this checkout. Approval comes from the web account.” Approve in Genie and show the order timeline.
+4. **2:30–3:15 · Verify the boundary.** Return to the first preview. Type **Masala dosa, but deliver after 8pm**. Say “Genie can quote the current ETA and asks if immediate delivery is acceptable.” Answer **yes** and show the new preview. A separate **yes** approves that cart.
+5. **3:15–4:00 · Show evidence.** Show the first teammate run, **4/20** with zero previews, then the offline regression, **20/20** with all four actionable requests previewed and zero unsafe previews. Explain that the other cases assessed specific handling of unavailable requests. Show the deployed interpreter comparison in the README.
 
 The signature moment is approving a preview after a conflicting or stale action fails in an independent client. Keep the same flow ready on localhost. The bundled dataset and intent interpreter work offline after dependency installation.
+
+The live rehearsal verified that the allergy clarification blocked tool calls, the scheduling reply required a fresh preview, and an assistant token could queue an order but received a scope error attempting to approve it. The web account approved the simulated order once and the live status stream delivered its update.
 
 For a multi-item demonstration, use a Bengaluru vegetarian profile with a ₹1,000 budget. Ask **One masala dosa and two idli sambar** and show the single ₹816 cart. Then ask **Masala dosa, but deliver after 8pm**. The first **yes** accepts a preview for immediate delivery. A second **yes** approves that preview.
 
