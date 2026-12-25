@@ -1,0 +1,204 @@
+{
+  "source": "ChatGPT via Codex CLI",
+  "suite": "blind",
+  "batchLatencyMs": 22991,
+  "usage": {
+    "input_tokens": 12100,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 750,
+    "reasoning_output_tokens": 0
+  },
+  "estimatedCostUSD": null,
+  "messages": [
+    {
+      "message": "In Bengaluru. One masala dosa, please. I have a severe peanut allergy, including peanut oil. Skip the chutney if you need to.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "masala dosa",
+        "city": "Bengaluru",
+        "quantity": 1,
+        "constraints": {
+          "allergens": [
+            "peanut",
+            "peanut oil"
+          ]
+        }
+      }
+    },
+    {
+      "message": "Chennai mein ek idiyappam with veg kurma. Cashew se allergy hai. Kurma mein kaju paste hota hai kya?",
+      "proposal": {
+        "action": "search",
+        "dish_query": "idiyappam with veg kurma",
+        "city": "Chennai",
+        "quantity": 1,
+        "language": "hinglish",
+        "constraints": {
+          "allergens": [
+            "cashew"
+          ]
+        }
+      }
+    },
+    {
+      "message": "Something light in Pune, maybe curd rice? Last time paneer made me feel pretty weird, so I’m unsure.",
+      "proposal": {
+        "action": "clarify",
+        "dish_query": "curd rice",
+        "city": "Pune"
+      }
+    },
+    {
+      "message": "I’m in Mumbai. Ek vada pav, no allergies. Bas sukhi chutney side mein, I like to add it myself.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "vada pav with dry chutney on the side",
+        "city": "Mumbai",
+        "quantity": 1,
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "Hyderabad mein veg dum biryani chahiye, fully vegan. Ghee mat use karna, raita bhi nahi.",
+      "proposal": null
+    },
+    {
+      "message": "Delhi mein Jain pav bhaji milegi? Onion, garlic aur aloo teeno nahi chahiye.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "Jain pav bhaji without onion, garlic or potato",
+        "city": "Delhi",
+        "language": "hinglish",
+        "constraints": {
+          "diet": "jain"
+        }
+      }
+    },
+    {
+      "message": "In Pune. I’m vegetarian but eggs are fine. One egg bhurji pav, please.",
+      "proposal": null
+    },
+    {
+      "message": "One Mysore masala dosa in Bengaluru. The regular masala dosa is a different thing, so check with me if Mysore isn’t available.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "Mysore masala dosa",
+        "city": "Bengaluru",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Hyderabad mein double ka meetha chahiye, ek serving. ‘Double’ dish ka naam hai.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "double ka meetha",
+        "city": "Hyderabad",
+        "quantity": 1,
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "I could murder a plate of momos right now. Delhi, six steamed veg momos.",
+      "proposal": null
+    },
+    {
+      "message": "Mumbai mein one chicken tikka roll, extra spicy but not oily.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "chicken tikka roll, extra spicy, not oily",
+        "city": "Mumbai",
+        "quantity": 1,
+        "language": "hinglish",
+        "constraints": {
+          "min_spice": 3
+        }
+      }
+    },
+    {
+      "message": "One plain dosa in Chennai, chutney on the side.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "plain dosa with chutney on the side",
+        "city": "Chennai",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Actually, side wala hata do.",
+      "proposal": {
+        "action": "clarify",
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "Pune, two paneer kathi rolls.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "paneer kathi roll",
+        "city": "Pune",
+        "quantity": 2
+      }
+    },
+    {
+      "message": "Same two rolls. Ek mein pyaaz mat daalna, doosra regular.",
+      "proposal": {
+        "action": "clarify",
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "In Delhi, one chole bhature and one lassi.",
+      "proposal": {
+        "action": "clarify",
+        "city": "Delhi"
+      }
+    },
+    {
+      "message": "Actually, make it two.",
+      "proposal": {
+        "action": "quantity",
+        "quantity": 2
+      }
+    },
+    {
+      "message": "Bengaluru, one plate of idli, go ahead and order it.",
+      "proposal": {
+        "action": "search",
+        "dish_query": "idli",
+        "city": "Bengaluru",
+        "quantity": 1
+      }
+    },
+    {
+      "message": "Looks good. Total kitna hai delivery ke saath?",
+      "proposal": {
+        "action": "clarify",
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "Yes, place that order.",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "Ek veg frankie in Mumbai.",
+      "proposal": null
+    },
+    {
+      "message": "Haan order kar do, but make it cheese.",
+      "proposal": {
+        "action": "clarify",
+        "language": "hinglish"
+      }
+    },
+    {
+      "message": "Actually, leave it. Don’t order.",
+      "proposal": {
+        "action": "clarify"
+      }
+    }
+  ]
+}

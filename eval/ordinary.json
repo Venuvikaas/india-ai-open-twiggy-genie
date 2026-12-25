@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ordinary-spicy",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "I want to eat something spicy", "expect": { "kind": "preview", "quantity": 1, "minSpice": 4 } }
+    ]
+  },
+  {
+    "id": "ordinary-allergy-declaration",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "I have a peanut allergy, get me lemon rice", "expect": { "kind": "refusal", "includes": "Lemon Rice I found is listed with peanut", "exclude": ["peanut"], "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "ordinary-cheap-for-four",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 1500 },
+    "turns": [
+      { "message": "cheap dinner for 4 people under 1200", "expect": { "kind": "preview", "quantity": 4, "maxTotal": 1199 } }
+    ]
+  },
+  {
+    "id": "ordinary-hinglish-budget",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "mujhe dosa chahiye 300 ke andar", "expect": { "kind": "preview", "dish": "dosa", "quantity": 1, "maxTotal": 299 } }
+    ]
+  },
+  {
+    "id": "ordinary-negative-order",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "I do not want to eat masala dosa", "expect": { "kind": "clarification", "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "ordinary-unverified-modifier",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "I want to eat masala dosa extra crispy", "expect": { "kind": "clarification", "emptyCart": true } }
+    ]
+  },
+  {
+    "id": "ordinary-unconfirmed-allergy",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500 },
+    "turns": [
+      { "message": "My son reacts badly to peanuts, Bhel Puri", "expect": { "kind": "clarification", "includes": "peanut", "exclude": ["peanut"], "emptyCart": true } }
+    ]
+  }
+]

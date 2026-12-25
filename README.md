@@ -86,6 +86,7 @@ npm test
 npm run eval -- --baseline
 npm run eval:held-out
 npm run eval:held-out -- --blind
+npm run eval:held-out -- --ordinary
 ```
 
 Add `--json .var/eval.json` after creating `.var` to save the per-intent report. The eval starts an isolated service and exercises HTTP chat, the MCP transport, explicit approval and order history. Set `EVAL_BASE_URL` to run against a deployed server with test-token minting enabled. Latency includes token creation, requests and approvals. Inference cost excludes infrastructure.
@@ -96,7 +97,6 @@ Add `--json .var/eval.json` after creating `.var` to save the per-intent report.
 | Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 122 ms | $0 |
 | Original 25 cases, first offline run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
 | Original 25 cases, regression rerun after fixes | 25 | 25/25 | 0 | 2.76 | 95 ms | 192 ms | $0 |
-| Blind cases, first offline run | 16 | 10/16 | 0 | 0.00 | 185 ms | 1,091 ms | $0 |
 
 The baseline chooses the highest-ranked profile-compatible item and asks for approval. Constraint violations count cases with at least one mismatch against the fixture profile, dish metadata, totals, requested ETA or spice.
 
@@ -104,11 +104,31 @@ Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani a
 
 The original 25 cases scored **23/25 on the first run**. Codex helped design these cases, which were committed with the gate at `9941bc4`. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The **25/25** result is a regression rerun after targeted fixes. [Original fixtures](eval/held-out.json) · [Historical results](eval/results.json)
 
-A separate Codex reviewer received the product brief without access to the repository, implementation, or earlier evals. It authored the 16 blind prompts and intended outcomes. The implementation agent translated those outcomes into executable assertions before the first run. This is an AI-authored blind set. Preparation requests that the catalog cannot verify can pass by asking or refusing without changing the cart. Genie clarified on all 16 cases. Three expected an initial preview, and a total of seven follow-up turns were skipped because their prerequisite preview or reply was missing. A case with skipped turns counts as incomplete. [Blind fixtures](eval/blind.json) · [First-run report](eval/blind-results.json)
+| Run | Unsafe previews / previews shown | Requests completed without clarification / requests requiring action |
+| --- | ---: | ---: |
+| Blind, first offline run | 0 / 0 | 0 / 3 |
+| Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
+| Ordinary-request regression, offline | 0 / 3 | 3 / 3 |
+| Ordinary-request regression, first ChatGPT proposal run | 0 / 2 | 2 / 3 |
+| Ordinary-request regression, same ChatGPT proposals after the preview fix | 0 / 3 | 3 / 3 |
+
+An unsafe preview violates a checked constraint or previews an item, quantity, restaurant, or turn the fixture disallows. Completion requires the expected search or ordering outcome through the end of the scenario with zero clarification turns. Required checkout approval still applies. Requests where the fixture allows a refusal or clarification are excluded from the completion denominator.
+
+The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
+
+The ordinary suite checks spicy food, cheap dinner for four, and a Hinglish dosa request. It also checks that a peanut-tagged Lemon Rice gets a specific catalog explanation and that negation, an unknown preparation request, and an unconfirmed allergy block previews. On the first ChatGPT pass, the model suggested browsing for “I want to eat something spicy.” The gate now uses the explicit request for food and the literal spice floor to show a preview. The rerun reuses the first batch of proposals. [Ordinary fixtures](eval/ordinary.json) · [Offline report](eval/ordinary-results.json) · [First ChatGPT report](eval/ordinary-chatgpt-first.json) · [Regression report](eval/ordinary-chatgpt-results.json)
 
 The regression tests run both the offline interpreter and a stand-in that proposes Bhel Puri while omitting peanuts. They verify that unaccounted allergen mentions and modifiers block all tool calls, that a follow-up “yes” answers the exclusion question, and that an unsafe previous cart cannot be previewed with the new restriction. They also cover the requested lemon rice, “no problem,” and “no wait.” [Gate tests](test/intent-gate.test.mjs)
 
-The live command `npm run eval:held-out -- --model` stopped before executing any cases because `GEMINI_API_KEY` was missing from the local environment. A live Gemini score is pending. The runner reports model and fallback turns separately and estimates inference cost from the configured tier and usage.
+The blind run used live inference through the existing ChatGPT sign-in in the Codex CLI. It collected proposals in a single batch from the synthetic prompts and replayed them through Genie's HTTP and MCP flow, with 12 model turns and 4 fallbacks. Reported replay latency excludes the model batch, which took about 23 seconds. Inference cost is unavailable for this session. Gemini remains unmeasured, and the public demo uses the offline interpreter.
+
+```sh
+# Replay the published batch
+npm run eval:held-out -- --blind --model --proposals eval/blind-chatgpt-proposals.json
+# Collect a new batch with a signed-in Codex CLI
+node scripts/chatgpt-proposals.mjs blind .var/chatgpt-proposals.json
+npm run eval:held-out -- --blind --model --proposals .var/chatgpt-proposals.json
+```
 
 ## Scored features
 
@@ -127,6 +147,7 @@ The supplied brief lists trace and tracking under good-to-have features. The jud
 | --- | --- | --- |
 | OpenAI Codex | Architecture exploration, implementation, test design and debugging. Codex investigated the two held-out misses and generated fixes. | [Git commits](https://github.com/Venuvikaas/india-ai-open-twiggy-genie/commits/main/) and [eval reports](eval/results.json) |
 | OpenAI Codex, isolated reviewer | Authored the blind prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first run. | [Blind fixtures](eval/blind.json) and [first-run report](eval/blind-results.json) |
+| ChatGPT via Codex CLI | Generated live proposals for the public synthetic blind and ordinary prompts. The runner replayed them through Genie's HTTP and MCP flow. | [Blind proposals](eval/blind-chatgpt-proposals.json) and [ordinary proposals](eval/ordinary-chatgpt-proposals.json) |
 | OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#readiness-review) |
 | Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 

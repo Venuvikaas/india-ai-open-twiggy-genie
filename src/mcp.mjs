@@ -20,7 +20,10 @@ const foundRestaurant = z.object({
 
 const tools = {
   search_restaurants: ['Search open restaurants and matching dishes in the delivery city.', s.search,
-    z.object({ restaurants: z.array(foundRestaurant) }), 'search', { readOnlyHint: true }],
+    z.object({
+      restaurants: z.array(foundRestaurant),
+      allergen_conflict: z.object({ dish_name: z.string(), allergen: z.string() }).optional(),
+    }), 'search', { readOnlyHint: true }],
   get_menu: ['Get profile-compatible dishes from a restaurant menu.', s.menu,
     z.object({ restaurant: s.restaurant, dishes: z.array(s.dish) }), 'menu', { readOnlyHint: true }],
   add_to_cart: ['Add, set, remove, or atomically replace a dish. Pass request constraints. The entire cart is checked.',

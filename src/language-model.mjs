@@ -3,7 +3,7 @@ import { z } from 'zod/v4';
 const defaultModel = 'gemini-3.5-flash-lite';
 const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const optionalName = z.string().min(1).max(120).optional();
-const modelPlan = z.strictObject({
+export const modelPlan = z.strictObject({
   action: z.enum(['search', 'quantity', 'swap', 'clarify']),
   dish_query: optionalName,
   restaurant_name: optionalName,
@@ -26,7 +26,7 @@ const modelPlan = z.strictObject({
 });
 const { $schema, ...responseSchema } = z.toJSONSchema(modelPlan, { target: 'draft-7' });
 
-const instructions = [
+export const instructions = [
   'Interpret one English or Hinglish food-delivery message as a JSON proposal.',
   'Use search for one dish, restaurant, cuisine, or constrained meal. Set browse for suggestions and options.',
   'Use quantity for an explicit new total quantity and swap for a single replacement. Include target if named.',
@@ -38,7 +38,7 @@ const instructions = [
   'Do not invent dish IDs, infer saved profile data, remove exclusions or make catalog claims.',
 ].join('\n');
 
-function redact(message) {
+export function redact(message) {
   return message
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
     .replace(/(?:\+91[- ]?)?\b[6-9]\d{9}\b/g, '[phone]')

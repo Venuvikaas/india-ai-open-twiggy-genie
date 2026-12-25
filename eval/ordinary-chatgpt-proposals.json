@@ -1,0 +1,77 @@
+{
+  "source": "ChatGPT via Codex CLI",
+  "suite": "ordinary",
+  "batchLatencyMs": 10363,
+  "usage": {
+    "input_tokens": 11642,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 237,
+    "reasoning_output_tokens": 22
+  },
+  "estimatedCostUSD": null,
+  "messages": [
+    {
+      "message": "I want to eat something spicy",
+      "proposal": {
+        "action": "search",
+        "browse": true,
+        "constraints": {
+          "min_spice": 2
+        }
+      }
+    },
+    {
+      "message": "I have a peanut allergy, get me lemon rice",
+      "proposal": {
+        "action": "search",
+        "dish_query": "lemon rice",
+        "constraints": {
+          "allergens": [
+            "peanut"
+          ]
+        }
+      }
+    },
+    {
+      "message": "cheap dinner for 4 people under 1200",
+      "proposal": null
+    },
+    {
+      "message": "mujhe dosa chahiye 300 ke andar",
+      "proposal": {
+        "action": "search",
+        "dish_query": "dosa",
+        "language": "hinglish",
+        "constraints": {
+          "max_total": 300
+        }
+      }
+    },
+    {
+      "message": "I do not want to eat masala dosa",
+      "proposal": {
+        "action": "clarify"
+      }
+    },
+    {
+      "message": "I want to eat masala dosa extra crispy",
+      "proposal": {
+        "action": "clarify",
+        "dish_query": "masala dosa"
+      }
+    },
+    {
+      "message": "My son reacts badly to peanuts, Bhel Puri",
+      "proposal": {
+        "action": "search",
+        "dish_query": "Bhel Puri",
+        "constraints": {
+          "allergens": [
+            "peanut"
+          ]
+        }
+      }
+    }
+  ]
+}

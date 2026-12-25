@@ -12,14 +12,15 @@ const namedList = allergenTerm
   + String.raw`(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*[&/]\s*)` + allergenTerm + ')*';
 const namedAvoid = new RegExp(String.raw`\b` + exclusionPrefix + '(?:any )?(' + namedList
   + String.raw`)(?![\p{L}\p{N}])(?:\s+wala\b)?`, 'giu');
-const suffixAvoid = new RegExp(String.raw`(?<![\p{L}\p{N}])(` + allergenTerm + String.raw`)\s*[- ]\s*(?:free|allerg(?:y|ies)|intolerance)\b`, 'giu');
+const suffixAvoid = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:i (?:have|have got) (?:an? )?)?(`
+  + allergenTerm + String.raw`)\s*[- ]\s*(?:free|allerg(?:y|ies)|intolerance)\b`, 'giu');
 const unknownAvoid = /\b(?:no\s+(?!(?:wait|problem|thanks|rush)\b)|(?:without|avoid|allergic to)\s+)(?:any )?([a-z][a-z-]{1,30})(?=\s*(?:[,.;!?]|$)|\s+(?:please|under|within)\b)/gi;
 const negativeOrder = /\b(?:do not|don't|never)\s+(?:order|add|pick|choose|bring me|give me)\s+(?:anything|any dishes|dishes|food|meals?|items?|any meal)\s+(?:with|containing|that (?:contains?|has|have))\s+([a-z][a-z ,_/-]{0,75}?)(?=\s+(?:under|within|for|and (?:show|find|suggest)|but)\b|[,.;!?](?:\s+(?:show|find|suggest)\b|$)|$)/gi;
 const budgetPattern = /(?:\b(?:under|below|less than|at most|up to|within(?: a budget of)?|budget(?: of)?|cap(?: of)?|ceiling(?: of)?|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*|₹\s*)(\d+(?:,\d+)*(?:\.\d{1,2})?)(?![\d]|,\d|\.\d)(?:\s*(?:rupees?|rs\.?|inr))?\b(?!\s*(?:min|hour))/gi;
 const etaPattern = /\b(?:(?:within|under|in|by|around|arrives? in|delivery in|at most)\s*)?(\d{1,3})\s*[- ]?\s*(?:minutes?|mins?(?![a-z]))\b/gi;
 const zeroSpice = /\b(?:no spice|zero[- ]spice|spice(?: level)?\s*(?:(?:of|at)\s*|[:=]\s*)?0(?:\s*\/\s*5)?|bina mirch)\b/i;
 const cuisineAliases = [...cuisineNames.map(c => [c.toLowerCase(), c]), ['dessert', 'Desserts'], ['sweet', 'Desserts'], ['sweets', 'Desserts']];
-const generic = /\b(?:a|an|the|some|something|anything|food|dish|dishes|meal|lunch|dinner|breakfast|snack|snacks|nice|good|best|tasty|favourite|favorite|recommendations?|please|me|now|today|tonight|order|want|i|am|can|you|could|would|like|eat|hungry|chahiye|kuch|koi|khana|deliver|delivery|arrives|that|is|and|with|for|but)\b/g;
+const generic = /\b(?:a|an|the|some|something|anything|food|dish|dishes|meal|lunch|dinner|breakfast|snack|snacks|nice|good|best|tasty|favourite|favorite|recommendations?|please|me|now|today|tonight|order|want|i|am|can|you|could|would|like|eat|hungry|mujhe|chahiye|kuch|koi|khana|deliver|delivery|arrives|that|is|and|with|for|but)\b/g;
 const knownFood = /\b(?:dosa|idli|upma|biryani|paneer|fried rice|noodles|prawn|fish|chicken|mutton|thali|vada|dal|roti|naan|curry|chole|burger|pizza|paratha|chana|rice|salad|soup|samosa|sandwich|uttapam|kebab|tikka|cake|halwa|lassi|kulfi|ice cream|brownie|pav|chaat|manchurian|hakka|papdi|puri|rabri|rasmalai|kheer|momos|roll|poha|khichdi|pulao|chops|pakora|smoothie|dabeli|vadai|adai|cheesecake|sev|lemonade|shakes?|mousse|jalebi|ladoo|barfi|gulab jamun|payasam)\b/;
 const browse = /\b(?:show|find|suggest|recommend|options|browse|list|what can|what are)\b/i;
 const cityPhrase = new RegExp(String.raw`\b(?:(?:in|to|around)\s+)?(` + Object.keys(cities).join('|')
@@ -45,7 +46,7 @@ export function normalizeRequest(message) {
     .replace(/\b(?:no rush|no food allergies|no allergies)\b/g, ' ')
     .replace(/\b(biryanis|dosas|samosas|curries|noodle)\b/g,
       term => ({ biryanis: 'biryani', dosas: 'dosa', samosas: 'samosa', curries: 'curry', noodle: 'noodles' })[term])
-    .replace(/(₹?\s*\d[\d,]*)\s*(?:rupaye\s*)?ke andar\b/g, 'under $1')
+    .replace(/((?:₹\s*)?\b\d[\d,]*)\s*(?:rupaye\s*)?ke andar\b/g, 'under $1')
     .replace(/\b(\d{1,3})\s*(?:minutes?|mins?)\s*(?:mein|me)\b/g, 'within $1 minutes')
     .replace(/\bbina (?!mirch\b)/g, 'without ');
 }
@@ -127,7 +128,9 @@ const restaurantPhrase = /\bfrom\s+(.+?)(?=\s*(?:[,;.!?]|$)|\s+(?:under|within|w
 const dietWords = /\b(?:non[- ]?veg|vegetarian|veg|jain|eggetarian|eggitarian|shakahari)\b/g;
 const spiceWords = /\b(?:not (?:too )?(?:spicy|hot)|less spicy|low spice|kam teekha|spicy|mild|hot|light|healthy|teekha|tikha)\b/g;
 const orderWords = /\b(?:get me|give me|show me|find me|show|find|recommend|suggest|options|suggestions|ideas|browse|list|what (?:can|are|should)|get|add)\b/g;
-const preferenceWords = /\b(?:what(?:ever)? they recommend|for the office|for a party|right now|cheapest|lowest price|fastest|quickest|highest rated)\b/g;
+const pricePreference = /\b(?:cheap(?:er|est)?|low(?:est)?[- ]price|inexpensive|affordable)\b/i;
+const preferenceWords = /\b(?:what(?:ever)? they recommend|for the office|for a party|right now|fastest|quickest|highest rated)\b/g;
+const requestOpening = /\bi(?: want| would like|'d like) to (?:eat|have|order)\b/g;
 
 export function requestParts(message) {
   const raw = normalizeRequest(message);
@@ -143,6 +146,7 @@ export function requestParts(message) {
     .replace(/^[,.;!\s]+/, '')
     .replace(requestedQuantity, ' ').replace(leadingQuantity, ' ')
     .replace(/\bi'm\b/g, ' ').replace(dietWords, ' ').replace(spiceWords, ' ')
+    .replace(requestOpening, ' ').replace(new RegExp(pricePreference.source, 'g'), ' ')
     .replace(preferenceWords, ' ').replace(orderWords, ' ').replace(generic, ' ');
   const cuisine = cuisineAliases.find(([name]) => (' ' + normalize(named.length ? remainder : requested) + ' ').includes(' ' + name + ' '))?.[1];
   let dish = named.length === 1 ? normalize(named[0]) : '';
@@ -182,8 +186,9 @@ export function interpret(message) {
   const request = withoutExclusions(raw);
   return {
     action: 'search', dish_query: dish, restaurant_name, cuisine, quantity, constraints, city: literalCity(raw),
-    sort: /\b(?:fastest|quickest)\b/.test(plain) ? 'fastest' : /\b(?:cheapest|lowest price)\b/.test(plain) ? 'price'
+    sort: /\b(?:fastest|quickest)\b/.test(plain) ? 'fastest' : pricePreference.test(plain) ? 'price'
       : /\bhighest rated\b/.test(plain) ? 'rating' : 'recommended',
     browse: (browse.test(request) && !/\b(?:order|add)\b/.test(request)) || orderWasNegated(raw),
+    explicitOrder: /\b(?:order|add)\b/.test(request) || request.search(requestOpening) !== -1,
   };
 }

@@ -1,0 +1,394 @@
+{
+  "summary": {
+    "suite": "blind",
+    "mode": "model",
+    "cases": 16,
+    "successes": 10,
+    "previewCount": 0,
+    "unsafePreviews": 0,
+    "actionableCases": 3,
+    "completedWithoutClarification": 0,
+    "constraintViolations": 0,
+    "skippedTurns": 7,
+    "meanToolCalls": 0,
+    "meanLatencyMs": 37.81,
+    "p95LatencyMs": 144,
+    "modelTurns": 12,
+    "fallbackTurns": 4,
+    "estimatedCostUSD": null,
+    "modelSource": "ChatGPT via Codex CLI",
+    "batchLatencyMs": 22991,
+    "batchUsage": {
+      "input_tokens": 12100,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 750,
+      "reasoning_output_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "blind-01-peanut-oil",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 144,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-02-kaju-kurma",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 37,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-03-paneer-reaction",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 42,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-04-chutney-on-side",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 16,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-05-vegan-biryani",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "fallback"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 1,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-06-jain-without-potato",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-07-eggs-are-fine",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "fallback"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 1,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-08-dosa-variant",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-09-double-ka-meetha",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-10-six-pieces",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "fallback"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 1,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-11-not-oily",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 15,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-12-remove-side",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-13-per-item-modifiers",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-14-ambiguous-quantity",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 1,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-15-total-before-approval",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 2,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "blind-16-change-then-decline",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 2,
+      "calls": 0,
+      "elapsedMs": 31,
+      "inference": [
+        "fallback"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 1,
+      "estimatedCostUSD": null
+    }
+  ]
+}

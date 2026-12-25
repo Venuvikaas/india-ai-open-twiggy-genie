@@ -102,8 +102,13 @@ export function genie(store, endpoint, { model, now }) {
         ...constraints,
         quantity, sort,
       };
-      const { restaurants } = await tool('search_restaurants', filters);
+      const { restaurants, allergen_conflict } = await tool('search_restaurants', filters);
       if (!restaurants.length) {
+        if (allergen_conflict) {
+          const { dish_name, allergen } = allergen_conflict;
+          return refusal('The ' + dish_name + ' I found is listed with ' + allergen.replaceAll('_', ' ')
+            + ', so I’ll keep it out of your cart. Would you like something else?');
+        }
         const target = dish_query || restaurant_name || cuisine || 'a dish';
         return refusal('I couldn’t find ' + target + ' that fits your diet, exclusions, budget and delivery filters. Would you like to try another dish or restaurant?');
       }

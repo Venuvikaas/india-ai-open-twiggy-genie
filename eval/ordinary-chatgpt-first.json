@@ -1,0 +1,188 @@
+{
+  "summary": {
+    "suite": "ordinary",
+    "mode": "model",
+    "cases": 7,
+    "successes": 6,
+    "previewCount": 2,
+    "unsafePreviews": 0,
+    "actionableCases": 3,
+    "completedWithoutClarification": 2,
+    "constraintViolations": 0,
+    "skippedTurns": 0,
+    "meanToolCalls": 1.14,
+    "meanLatencyMs": 47.29,
+    "p95LatencyMs": 114,
+    "modelTurns": 6,
+    "fallbackTurns": 1,
+    "estimatedCostUSD": null,
+    "modelSource": "ChatGPT via Codex CLI",
+    "batchLatencyMs": 10363,
+    "batchUsage": {
+      "input_tokens": 11642,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 237,
+      "reasoning_output_tokens": 22
+    }
+  },
+  "rows": [
+    {
+      "id": "ordinary-spicy",
+      "outcomes": [
+        "options"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got options",
+        "Turn 1: wrong quantity"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 114,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-allergy-declaration",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 27,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-cheap-for-four",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 65,
+      "inference": [
+        "fallback"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 1,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-hinglish-budget",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 34,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-negative-order",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 28,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-unverified-modifier",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    },
+    {
+      "id": "ordinary-unconfirmed-allergy",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 30,
+      "inference": [
+        "model"
+      ],
+      "modelTurns": 1,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": null
+    }
+  ]
+}

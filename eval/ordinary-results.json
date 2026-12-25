@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "suite": "ordinary",
+    "mode": "offline",
+    "cases": 7,
+    "successes": 7,
+    "previewCount": 3,
+    "unsafePreviews": 0,
+    "actionableCases": 3,
+    "completedWithoutClarification": 3,
+    "constraintViolations": 0,
+    "skippedTurns": 0,
+    "meanToolCalls": 1.43,
+    "meanLatencyMs": 50.71,
+    "p95LatencyMs": 148,
+    "modelTurns": 0,
+    "fallbackTurns": 0,
+    "estimatedCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": "ordinary-spicy",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 148,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-allergy-declaration",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-cheap-for-four",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-hinglish-budget",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 52,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-negative-order",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 26,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-unverified-modifier",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "ordinary-unconfirmed-allergy",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    }
+  ]
+}

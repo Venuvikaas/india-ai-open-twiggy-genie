@@ -8,7 +8,7 @@ const cuisines = new Map(cuisineNames.map(name => [normalize(name), name]));
 const citiesByName = new Map(Object.keys(cities).map(name => [normalize(name), name]));
 const sorts = new Set(['fastest', 'price', 'rating', 'recommended']);
 const localTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', hourCycle: 'h23' });
-const hinglish = /\b(?:chahiye|bina|teekha|tikha|rupaye|haan|nahi|kuch|khana|kar do|ke andar)\b/i;
+const hinglish = /\b(?:mujhe|chahiye|bina|teekha|tikha|rupaye|haan|nahi|kuch|khana|kar do|ke andar)\b/i;
 
 export function tightenRestrictions(...inputs) {
   const result = {};
@@ -43,7 +43,7 @@ function validatedFields(proposal, message, parts, constraints) {
     city, constraints,
     sort: literal.sort !== 'recommended' ? literal.sort : sorts.has(proposal.sort) ? proposal.sort : 'recommended',
     quantity: literalQuantity(message) ?? 1,
-    browse: literal.browse || proposal.browse === true,
+    browse: literal.browse || (!literal.explicitOrder && proposal.browse === true),
     meal: proposal.meal,
   };
 }
@@ -103,11 +103,11 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     return clarify('Which budget, delivery time, and spice limits should I use?');
   }
 
-  const askAbout = words => clarify('What should I do with this part of your request: “' + words.slice(0, 90) + '”?');
+  const askAbout = () => clarify('I couldn’t verify every requirement from the menu. Could you restate the dish and any restrictions?');
   if (offline.action === 'quantity') {
     const details = requestParts(offline.details ?? '');
     if (details.unaccounted || details.dish || details.cuisine || details.restaurant_name) {
-      return askAbout(offline.details.trim());
+      return askAbout();
     }
     return Number.isSafeInteger(offline.quantity) && offline.quantity >= 0 && offline.quantity <= 50
       ? { ...result, action: 'quantity', constraints, quantity: offline.quantity }
@@ -119,7 +119,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     if (offline.action === 'remove') return { ...result, action: 'remove', target: target.dish, constraints };
     const replacement = requestParts(offline.replacementText);
     if (replacement.multipleDishes) return clarify('Which dish should I use as the replacement?');
-    if (replacement.unaccounted) return askAbout(replacement.unaccounted);
+    if (replacement.unaccounted) return askAbout();
     const fields = validatedFields(proposal ?? offline.replacement, offline.replacementText, replacement, constraints);
     if (!fields) return clarify('Which Twiggy delivery city should I use?');
     if (!fields.dish_query && !fields.cuisine && !fields.restaurant_name && !Object.keys(literal).length) {
@@ -128,7 +128,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     return { ...result, action: 'swap', target: target.dish, constraints, replacement: fields, less_spicy: /\bless spicy\b/.test(lower) };
   }
   if (parts.multipleDishes) return clarify('Which dish should I look for first?');
-  if (parts.unaccounted) return askAbout(parts.unaccounted);
+  if (parts.unaccounted) return askAbout();
   if (proposal?.action !== 'search' && offline.action !== 'search') return clarify();
   const fields = validatedFields(proposal?.action === 'search' ? proposal : offline, message, parts, constraints);
   if (!fields) return clarify('Which Twiggy delivery city should I use?');

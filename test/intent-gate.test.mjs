@@ -19,6 +19,30 @@ test('punctuation preserves the price ceiling and open alternatives require a ch
   assert.equal(plan.action, 'clarify');
 });
 
+test('ordinary request wording preserves ranking and limits without hiding restrictions', () => {
+  const proposal = { action: 'search' };
+  const spicy = gateIntent({ message: 'I want to eat something spicy', proposal });
+  assert.equal(spicy.action, 'search');
+  assert.equal(spicy.constraints.min_spice, 4);
+  assert.equal(gateIntent({ message: 'I want to eat something spicy', proposal: { ...proposal, browse: true } }).browse, false);
+  assert.equal(gateIntent({ message: 'I want to eat something spicy, show me options', proposal }).browse, true);
+  const allergy = gateIntent({ message: 'I have a peanut allergy, get me lemon rice', proposal });
+  assert.equal(allergy.action, 'search');
+  assert.equal(allergy.dish_query, 'lemon rice');
+  assert.deepEqual(allergy.constraints.allergens, ['peanut']);
+  const cheap = gateIntent({ message: 'cheap dinner for 4 people under 1200', proposal });
+  assert.equal(cheap.action, 'search');
+  assert.equal(cheap.sort, 'price');
+  assert.equal(cheap.quantity, 4);
+  assert.equal(cheap.constraints.max_total, 1199);
+  const hinglish = gateIntent({ message: 'mujhe dosa chahiye 300 ke andar', proposal });
+  assert.equal(hinglish.action, 'search');
+  assert.equal(hinglish.dish_query, 'dosa');
+  assert.equal(hinglish.constraints.max_total, 299);
+  assert.equal(gateIntent({ message: 'I do not want to eat masala dosa', proposal }).action, 'clarify');
+  assert.equal(gateIntent({ message: 'I want to eat dosa extra crispy', proposal }).action, 'clarify');
+});
+
 test('the original restriction phrasings are enforced even when the model drops them', () => {
   const browse = gateIntent({
     message: 'Don’t order anything with dairy, show me dessert',

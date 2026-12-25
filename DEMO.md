@@ -2,11 +2,11 @@
 
 ## Four-minute walkthrough
 
-1. **0:00–0:35 · The request.** Describe combining delivery time, price, diet and an allergen exclusion. Show the delivery profile and choose **Spicy under ₹300**.
+1. **0:00–0:35 · The request.** In a Bengaluru test profile, type **I have a peanut allergy, get me lemon rice** and show the catalog refusal. Choose **Spicy under ₹300** to combine delivery time, price, diet and the allergen exclusion.
 2. **0:35–1:25 · Inspect the result.** Expand the trace. Follow search, cart mutation and preview. Show the quantity, total, ETA and confirmation control. Type **make it two** to show the budget refusal. Type **checkout** to preview the cart again.
 3. **1:25–2:20 · Compare clients.** In MCP Inspector, use a separate Bengaluru vegetarian token with budget ₹1,000. Try adding `D0002` and show the diet refusal. Add `D0001`, preview, then add a second serving. Attempt placement with the original ID and show the stale-preview refusal.
 4. **2:20–3:15 · Finish the order.** Return to Genie and click **Yes, place order**. Show the cleared cart and live timeline. Explain that checkout consumes approval and creates the order inside one transaction.
-5. **3:15–4:05 · Show evidence.** Present the README’s eval results and case 5. If time permits, run the separate ₹2,058 order flow with available inventory.
+5. **3:15–4:05 · Show evidence.** Present unsafe previews and requests completed without clarification. The ordinary regression previews all three actionable requests. The blind ChatGPT run completed zero of three and produced zero previews. If time permits, run the separate ₹2,058 order flow with available inventory.
 
 The signature moment is approving a preview after a conflicting or stale action fails in an independent client. Keep the same flow ready on localhost. The bundled dataset and intent interpreter work offline after dependency installation.
 

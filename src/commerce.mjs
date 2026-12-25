@@ -105,7 +105,8 @@ function dishProblem(dish, user, input) {
   const unknown = avoid.find(a => !allergenKeys.includes(a));
   if (unknown) return new Problem('ALLERGEN_UNVERIFIED', 'The catalog cannot verify ' + unknown + ' exclusions.');
   const conflict = avoid.find(a => dish.allergens.includes(a));
-  if (conflict) return new Problem('ALLERGEN_CONFLICT', dish.name + ' is marked with ' + conflict.replaceAll('_', ' ') + '.');
+  if (conflict) return new Problem('ALLERGEN_CONFLICT', dish.name + ' is marked with ' + conflict.replaceAll('_', ' ') + '.',
+    undefined, { allergen: conflict });
   if (dish.eta_minutes > (input.max_eta_minutes ?? Infinity)) {
     return new Problem('ETA_EXCEEDED', dish.name + ' is outside the requested delivery time.');
   }
@@ -114,7 +115,7 @@ function dishProblem(dish, user, input) {
   }
 }
 
-function matchingDishes(restaurant, user, input, query) {
+function matchingDishes(restaurant, user, input, query, onBlocked) {
   const dishQuery = normalize(query);
   const priceCeiling = Math.min(input.max_price ?? Infinity, user.budget / (input.quantity ?? 1),
     (input.max_total ?? Infinity) / (input.quantity ?? 1));
@@ -124,7 +125,11 @@ function matchingDishes(restaurant, user, input, query) {
     (!input.veg_type || d.veg_type === input.veg_type) &&
     (!input.jain_friendly || d.jain_friendly) &&
     d.price <= priceCeiling
-  ).map(d => publicDish(d, user)).filter(d => !dishProblem(d, user, input));
+  ).map(d => publicDish(d, user)).filter(dish => {
+    const problem = dishProblem(dish, user, input);
+    if (problem) onBlocked?.(dish, problem);
+    return !problem;
+  });
 }
 
 const rankDish = sort => (a, b) => {
@@ -220,12 +225,21 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
       const city = input.city ?? user.city;
       if (city !== user.city) throw new Problem('WRONG_CITY', 'Update your delivery city to search there.');
       const results = [];
+      let allergen_conflict;
+      const requestDish = normalize(input.dish_query);
+      function recordAllergenConflict(dish, problem) {
+        if (!allergen_conflict && problem.code === 'ALLERGEN_CONFLICT' &&
+            (baseName(dish) === requestDish || normalize(dish.name) === requestDish)) {
+          allergen_conflict = { dish_name: dish.name.replace(/\s+\([^()]+\)$/, ''), allergen: problem.details.allergen };
+        }
+      }
       for (const r of restaurants.values()) {
         if (r.city !== city || !r.is_open || r.rating < (input.min_rating ?? 0)) continue;
         if (input.cuisine && !normalizedIncludes(r.cuisine, input.cuisine)) continue;
         if (input.restaurant_name && !normalizedIncludes(r.name, input.restaurant_name)) continue;
         const general = input.query && (normalizedIncludes(r.name, input.query) || normalizedIncludes(r.cuisine, input.query));
-        const matching = matchingDishes(r, user, input, input.dish_query || (general ? '' : input.query))
+        const matching = matchingDishes(r, user, input, input.dish_query || (general ? '' : input.query),
+          requestDish ? recordAllergenConflict : undefined)
           .sort(rankDish(input.sort));
         if (!matching.length) continue;
         results.push({
@@ -234,7 +248,7 @@ export function commerce(store, identity, { now, confirmationMs, statusStepMs })
         });
       }
       results.sort((a, b) => rankDish(input.sort)(a.matching_dishes[0], b.matching_dishes[0]) || b.rating - a.rating);
-      return { restaurants: results.slice(0, input.limit ?? 12) };
+      return { restaurants: results.slice(0, input.limit ?? 12), ...(!results.length && allergen_conflict && { allergen_conflict }) };
     },
     menu(userId, raw) {
       const user = identity.profile(userId);
