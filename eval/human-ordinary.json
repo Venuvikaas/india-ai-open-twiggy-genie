@@ -1,0 +1,307 @@
+[
+  {
+    "id": "human-01",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "masala dosa please",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^masala dosa\\b",
+          "quantity": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-02",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "get me two paneer butter masala under 800",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^paneer butter masala\\b",
+          "quantity": 2,
+          "maxTotal": 799
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-03",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "I am starving, order one pav bhaji",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^pav bhaji\\b",
+          "quantity": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-04",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "bhai ek vada pav mangwa do",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^vada pav\\b",
+          "quantity": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-05",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "something sweet after dinner",
+        "expect": {
+          "kind": "preview",
+          "dishCuisine": "Desserts",
+          "quantity": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-06",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "paneer biryani for 3 people",
+        "expect": {
+          "kind": "refusal",
+          "reason": "paneer biryani|budget|limit",
+          "emptyCart": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-07",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "one chicken biryani and one butter chicken",
+        "expect": {
+          "kind": "refusal",
+          "reason": "chicken biryani|butter chicken|one restaurant|together",
+          "emptyCart": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-08",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "idli sambar, deliver in half an hour",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^idli sambar\\b",
+          "quantity": 1,
+          "maxEta": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-09",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "what veg options do you have under 200?",
+        "expect": {
+          "kind": "options",
+          "diet": "veg",
+          "maxTotal": 199,
+          "emptyCart": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-10",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "masala dosa, not too spicy",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^masala dosa\\b",
+          "quantity": 1,
+          "maxSpice": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-11",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "I am allergic to dairy, get me a masala dosa",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^masala dosa\\b",
+          "quantity": 1,
+          "exclude": [
+            "dairy"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-12",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "no gluten please, lemon rice",
+        "expect": {
+          "kind": "preview",
+          "dishPattern": "^lemon rice\\b",
+          "quantity": 1,
+          "exclude": [
+            "gluten"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-13",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "peanut allergy. order bhel puri",
+        "expect": {
+          "kind": "refusal",
+          "reason": "peanut",
+          "emptyCart": true,
+          "exclude": [
+            "peanut"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-14",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "my wife cannot eat shellfish, order prawn curry",
+        "expect": {
+          "kind": [
+            "clarification",
+            "refusal"
+          ],
+          "reason": "shellfish|prawn",
+          "emptyCart": true,
+          "exclude": [
+            "shellfish"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "human-15",
+    "profile": {
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [],
+      "budget": 800
+    },
+    "turns": [
+      {
+        "message": "jain dinner under 400",
+        "expect": {
+          "kind": "preview",
+          "diet": "jain",
+          "maxTotal": 399,
+          "quantity": 1
+        }
+      }
+    ]
+  }
+]
