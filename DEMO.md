@@ -1,39 +1,29 @@
 # Twiggy Genie demo
 
-## Four-minute walkthrough
+## 90-second walkthrough
 
-1. **0:00–0:35 · Approval and restrictions.** Open with “Every order requires approval of the current cart. Genie asks about unclear restrictions before showing a preview. When an external assistant requests an order, the person confirms it in Genie.”
-2. **0:35–1:20 · Show the clarification.** Use a fresh Bengaluru vegetarian demo profile with a ₹1,000 budget and no saved allergens. Type **Peanuts make me ill, get Bhel Puri**. Say “Genie noticed peanuts and stopped before it searched or touched the cart. My first ‘yes’ means exclude peanuts.” Then ask **One masala dosa and two idli sambar** and show the ₹816 preview, the two quantities and the tool trace.
-3. **1:20–2:30 · Show external approval.** Use a separate web demo profile and its external assistant token in MCP Inspector. Add `D0001`, preview, and call `place_order`. Show the approval request under **Orders**. Say “The assistant can request this checkout. Approval comes from the web account.” Approve in Genie and show the order timeline.
-4. **2:30–3:15 · Verify the boundary.** Return to the first preview. Type **Masala dosa, but deliver after 8pm**. Say “Genie can quote the current ETA and asks if immediate delivery is acceptable.” Answer **yes** and show the new preview. A separate **yes** approves that cart.
-5. **3:15–4:00 · Show evidence.** Show the first teammate run, **4/20** with zero previews, then the offline regression, **20/20** with all four actionable requests previewed and zero unsafe previews. Explain that the other cases assessed specific handling of unavailable requests. Show the deployed interpreter comparison in the README.
+1. **0:00–0:27 · One combined total.** Use a fresh Bengaluru vegetarian demo profile with a ₹1,000 budget. Type **One masala dosa and two idli sambar**. Point to both lines and the ₹816 total. Say “Genie found one restaurant for both dishes and checked the whole cart. This preview is waiting for approval.”
+2. **0:27–0:52 · An unclear allergy.** Switch to a fresh demo profile with an empty cart and no saved allergens. Type **Peanuts make me ill, get Bhel Puri**. Point to the clarification, empty cart, and absence of a tool trace. Say “Genie asked whether to exclude peanuts before searching or changing the cart.”
+3. **0:52–1:17 · Assistant approval gets 403.** With a separate demo profile’s assistant token, add dish `D0001` in an MCP client, preview it, and call `place_order`. Confirm the approval request is pending in **Orders**. Send the approval request below using that same assistant token. Show **HTTP 403** and `SCOPE_REQUIRED`. Say “The assistant can request checkout. The web account approves it.”
+4. **1:17–1:30 · Evidence.** Show the small [evaluation table](README.md#evaluations). The first teammate run scored 4/20 with zero previews. The regression on that same set reached 20/20 and previewed all four actionable requests. The separate human set shows the effect of disclosing unused wording.
 
-The signature moment is approving a preview after a conflicting or stale action fails in an independent client. Keep the same flow ready on localhost. The bundled dataset and intent interpreter work offline after dependency installation.
+```http
+POST /api/orders/approvals/<preview confirmation id>
+Authorization: Bearer <assistant token>
+Content-Type: application/json
 
-The live rehearsal verified that the allergy clarification blocked tool calls, the scheduling reply required a fresh preview, and an assistant token could queue an order but received a scope error attempting to approve it. The web account approved the simulated order once and the live status stream delivered its update.
+{"decision":"approve","stage":1}
+```
 
-For a multi-item demonstration, use a Bengaluru vegetarian profile with a ₹1,000 budget. Ask **One masala dosa and two idli sambar** and show the single ₹816 cart. Then ask **Masala dosa, but deliver after 8pm**. The first **yes** accepts a preview for immediate delivery. A second **yes** approves that preview.
+Open the [public demo](https://india-ai-open-twiggy-genie.onrender.com/) early enough for Render’s first load. Keep the captioned recording ready as a backup. Each demonstration uses a disposable demo profile.
 
 ## Judge questions
 
-**Why does the confirmation ID live in code?** The server binds it to the user, exact cart revision, channel, expiry and approval stage. The transaction consumes the ID and creates the order together. A real account's external assistant queues a request for approval in Genie's Orders dialog. Synthetic eval accounts retain the direct flow.
+**Why does the confirmation ID live in code?** The server binds it to the user, cart revision, channel, expiry and approval stage. The transaction consumes the ID and creates the order together. Assistant-initiated orders require approval from the web account.
 
-To show the external approval separately, connect a token from **My profile → Connect an external assistant**. Preview and call placement in MCP Inspector, then show that the order appears only after the account holder approves in Genie. A ₹2,058 cart demonstrates the two distinct browser approvals.
+**How does Genie handle unfamiliar wording?** It discloses unused wording before presenting a grounded preview. Potential safety restrictions and unsupported limits still trigger clarification. The human regression still asks about “after dinner” and “half an hour.”
 
-**How does Genie decide whether to ask?** A specific dish, restaurant, cuisine or measurable constraint gives Genie enough information to search. It asks one narrowing question when the request is vague or an edit could affect several items. Placement needs a separate affirmative turn for the current preview.
-
-**What happened in the large-order sample?** The requested Paneer Biryani was absent in Pune. We exercised the two-stage flow with six available dosas totaling ₹2,058 and retained the fixture miss in the score.
-
-## Readiness review
-
-| Perspective | Verified behavior or decision |
-| --- | --- |
-| Judge | All 40 sample intents run through HTTP. Both eval paths use the same commerce service. |
-| Engineer | Concurrent checkout commits once. Cart and profile changes invalidate old confirmations. |
-| Food domain | The rules check city, closure, ETA and quantity. Unverified allergen exclusions fail closed. |
-| First-time diner | Shortcuts, trace, preview controls and profile editing support the demo flow. |
-| Security reviewer | Tests cover authentication, ownership, origin filtering, stale approvals and safe catalog projection. |
-| Competitor | Shared server-side enforcement is demonstrable across clients. The interpreter works offline and supports a bounded set of phrases. |
+## Image credit
 
 The food image at `public/genie-dosa.png` was created with the built-in imagegen tool for the web hero.
 

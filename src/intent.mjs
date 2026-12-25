@@ -137,6 +137,27 @@ const pricePreference = /\b(?:cheap(?:er|est)?|low(?:est)?[- ]price|inexpensive|
 const preferenceWords = /\b(?:what(?:ever)? they recommend|for the office|for a party|right now|fastest|quickest|highest rated|jo abhi mil jaaye|if possible)\b/g;
 const requestOpening = /\bi(?:(?: want| would like|'d like) to (?:eat|have|order)| would like|'d like|'ll have)\b/g;
 const schedulingPhrase = /(?:[,;]\s*)?(?:but\s+)?\b(?:(?:deliver(?:y|ed)?|arriv(?:e|es))\s+(?:it\s+)?(?:tomorrow\b|later\b|tonight\b)|(?:(?:deliver(?:y|ed)?|arriv(?:e|es))\s+(?:it\s+)?)?(?:at|after|around|by|before|for)\s+(?:\d{1,2}(?::[0-5]\d)?\s*(?:[ap]\.?m\.?|tonight|tomorrow|this evening)|noon\b|midnight\b))/i;
+const restrictionWording = /\b(?:no|not|never|without|avoid\w*|except|exclude\w*|omit\w*|skip|hold|leave out|remove|minus|free from|bina|nahi|nahin|nhi|mat|don'?t|can'?t|cannot|(?:must|should|would|does|did|is|are|have)n'?t|won'?t|only|must|unless|if|provided|with|containing|contains?|ingredients?|allerg\w*|intoleran\w*|react\w*|anaphylax\w*|celiac|coeliac|diabet\w*|asthma\w*|sick|ill|hives|rashes?|migraine\w*|vomit\w*|swelling|hospital|doctor|medications?|stomach|trigger\w*|sensitive|health|medical|dietary|restrict\w*|vegan|keto|halal|kosher)\b/i;
+const unresolvedLimit = /\b(?:under|over|below|above|within|before|after|later|tomorrow|deadline|sharp|hours?|minutes?|mins?|seconds?|am|pm|half|quarter|hundred|thousand|lakh|rupees?|rupaye|inr|budget|cap|maximum|minimum|total|at most|at least|between|less|more|enough|around|near|address|servings?|portions?|plates?|pieces?|qty|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|ek|teen|chaar|paanch|aadha|crispy|steamed|oily|oils?|fried|roasted|cooked|raw|freshly|spice|sugar|salt|sauce|chutney|garnish|toppings?|separate|side|extra|dry|substitute|instead|cancel|track|confirm|approve|peenuts?|peanutz|seseme|glutin)\b/i;
+
+// The caller supplies a dish, restaurant, cuisine, or bounded browse request.
+// These checks do not infer or remove any dietary or commerce constraints.
+export function ignorableWording(message, parts, quantity, context = message) {
+  const normalized = message.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'");
+  const safetyContext = context.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'");
+  if (parts.allergenMentions.length || restrictionWording.test(safetyContext)) return;
+  if (/\b(?:and|aur|or|plus)\b|[+&$€£<>]/.test(normalized)) return;
+
+  let remaining = parts.unaccounted;
+  if (quantity === 1 && parts.dish) {
+    const dish = parts.dish.split(' ').map(RegExp.escape).join(String.raw`\s+`);
+    const oneServing = new RegExp(String.raw`\b(?:one|ek)\s+` + dish + String.raw`\b`);
+    if (oneServing.test(normalized)) remaining = normalize(remaining.replace(/\b(?:one|ek)\b/, ' '));
+  }
+  if (/[^a-z\s]/i.test(remaining) || unresolvedLimit.test(remaining) || knownFood.test(remaining) ||
+      remaining.split(' ').some(word => dishWords.has(word))) return;
+  return remaining;
+}
 
 export function scheduledDelivery(message) {
   const raw = normalizeRequest(message);
@@ -190,14 +211,14 @@ export function orderList(message) {
   const segments = request
     .split(/(?<!\d),|,(?!\d)|[+&]|\b(?:and|aur)\b/)
     .map(part => part.trim()).filter(Boolean)
-    .map(part => ({ ...requestParts(part), quantity: literalQuantity(part), restrictions: literalRestrictions(part) }));
+    .map(part => ({ ...requestParts(part), message: part, quantity: literalQuantity(part), restrictions: literalRestrictions(part) }));
   const items = segments.filter(part => part.dish).map(part => ({
     dish_query: part.dish, quantity: part.quantity ?? 1,
   }));
   if (items.length < 2) return;
   return {
     items,
-    remainder: segments.find(part => part.unaccounted),
+    remainders: segments.filter(part => part.unaccounted),
     ambiguousQuantity: segments.some(part => !part.dish && part.quantity !== undefined),
     restaurants: [...new Set(segments.map(part => part.restaurant_name).filter(Boolean))],
     cities: [...request.matchAll(new RegExp(cityPhrase.source, 'gi'))].map(match => match[1]),

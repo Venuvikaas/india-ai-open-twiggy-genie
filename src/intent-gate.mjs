@@ -1,5 +1,5 @@
 import { constraints as constraintsSchema, allergenKeys, allergenList, cities } from './schemas.mjs';
-import { directCommand, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest,
+import { directCommand, ignorableWording, interpret, literalCity, literalQuantity, literalRestrictions, normalizeRequest,
   orderList, orderWasNegated, preferredDish, requestParts, scheduledDelivery, unresolvedMenuChoice } from './intent.mjs';
 import { cuisineNames, normalize } from './commerce.mjs';
 
@@ -104,7 +104,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
       result.unconfirmedAllergens = [];
       return clarify('I’ll exclude ' + names + '. Which dish should I look for?');
     }
-    const detail = bundle?.remainder?.unaccounted ?? parts.unaccounted;
+    const detail = bundle?.remainders[0]?.unaccounted ?? parts.unaccounted;
     return clarify('Should I exclude ' + names + '?' +
       (detail ? ' I couldn’t tell how to apply the ingredient wording “' + detail.slice(0, 90) + '”.' : ''));
   }
@@ -159,7 +159,13 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     return { ...result, action: 'swap', target: target.dish, constraints, replacement: fields, less_spicy: /\bless spicy\b/.test(lower) };
   }
   if (bundle) {
-    if (bundle.remainder) return clarify(explainRemainder(bundle.remainder));
+    const ignoredWording = [];
+    for (const part of bundle.remainders) {
+      const ignored = part.dish && !mentions.length && !proposedConstraints.data?.allergens?.length
+        ? ignorableWording(part.message, part, part.quantity ?? 1, message) : undefined;
+      if (ignored === undefined) return clarify(explainRemainder(part));
+      if (ignored) ignoredWording.push(ignored);
+    }
     if (bundle.items.length > 12) return clarify('A cart can include up to 12 requested dishes. Which ones should I include?');
     if (bundle.ambiguousQuantity || bundle.items.some(item => item.quantity < 1 || item.quantity > 50)) {
       return clarify('I need a quantity from 1 to 50 for each dish. How many servings of each would you like?');
@@ -170,7 +176,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
       ...parts, dish: bundle.items[0].dish_query, restaurant_name: bundle.restaurants[0] ?? parts.restaurant_name,
     }, constraints);
     if (!fields) return clarify('Which Twiggy delivery city should I use?');
-    return { ...result, action: 'bundle', ...fields, browse: offline.browse, items: bundle.items };
+    return { ...result, action: 'bundle', ...fields, browse: offline.browse, items: bundle.items, ignoredWording };
   }
   if (preferred) {
     const fields = validatedFields(proposal ?? offline, message, preferred.preference, constraints);
@@ -182,7 +188,6 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     if (parts.unaccounted) return clarify(explainRemainder(parts));
     return clarify('I found ' + parts.named.join(' and ') + '. Would you like both or just one of them?');
   }
-  if (parts.unaccounted) return clarify(explainRemainder(parts));
   if (proposal?.action !== 'search' && offline.action !== 'search') return clarify();
   const fields = validatedFields(proposal?.action === 'search' ? proposal : offline, message, parts, constraints);
   if (!fields) return clarify('Which Twiggy delivery city should I use?');
@@ -190,9 +195,17 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
     return clarify('How many servings should I look for?');
   }
 
+  let ignoredWording;
+  if (parts.unaccounted) {
+    const grounded = parts.dish || parts.restaurant_name || parts.cuisine || (offline.browse && Object.keys(literal).length);
+    const ignored = grounded && !proposedConstraints.data?.allergens?.length
+      ? ignorableWording(message, parts, fields.quantity) : undefined;
+    if (ignored === undefined) return clarify(explainRemainder(parts));
+    ignoredWording = ignored ? [ignored] : [];
+  }
   if (!fields.dish_query && !fields.restaurant_name && !fields.cuisine && !Object.keys(literal).length &&
       !Object.keys(proposal?.constraints ?? {}).length) return clarify();
-  return { ...result, action: 'search', ...fields };
+  return { ...result, action: 'search', ...fields, ignoredWording };
 }
 
 export async function planTurn(message, { model, previous, profileAllergens, unconfirmedAllergens, now, emit }) {

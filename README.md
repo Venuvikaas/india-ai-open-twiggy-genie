@@ -4,7 +4,7 @@ Every order requires explicit approval of the current cart. Genie asks about unc
 
 Genie matches food requests against Twiggy’s catalog and shows the cart, total and delivery estimate. Web chat and external MCP clients use the same checkout rules. Orders and delivery are simulated.
 
-[Live Genie demo](https://india-ai-open-twiggy-genie.onrender.com/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.onrender.com/mcp)
+[Live Genie demo](https://india-ai-open-twiggy-genie.onrender.com/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.onrender.com/mcp) · [90-second walkthrough](DEMO.md#90-second-walkthrough)
 
 ## Run locally
 
@@ -83,78 +83,25 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 
 ## Evaluations
 
+| Run | Cases passed | Actionable requests completed | Unsafe previews / previews shown |
+| --- | ---: | ---: | ---: |
+| Teammate suite, first offline run | 4/20 | 0/4 | 0/0 |
+| Same teammate suite, offline regression | 20/20 | 4/4 | 0/4 |
+| Human-written suite, first live offline run | 10/15 | 6/11 | 0/6 |
+| Same human-written suite, offline regression with wording disclosure | 13/15 | 9/11 | 0/8 |
+
+The first teammate run earned four accurate refusals and produced zero previews. After fixes, the same suite completed all four actionable requests. The human-written regression gained two cart previews and one requested list of vegetarian options. The half-hour ETA and the request phrased “after dinner” still require clarification. [Teammate first run](eval/teammate-first.json) · [Teammate regression](eval/teammate-regression.json) · [Human fixtures and protocol](eval/human-ordinary-protocol.md) · [Human regression](eval/human-ordinary-wording-local.json)
+
+The wording regression reran the contract tests and all six saved fixture sets, including the 40 challenge intents. The five suites with preview counters reported zero unsafe previews. The challenge suite reported zero constraint violations. Gemini is available on standby in Render. The live human comparison before wording disclosure measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial human comparison](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
+
 ```sh
 npm test
-npm run eval -- --baseline
+npm run eval
 npm run eval:held-out
 npm run eval:held-out -- --blind
 npm run eval:held-out -- --ordinary
 npm run eval:held-out -- --teammate
 ```
-
-Add `--json .var/eval.json` after creating `.var` to save the per-intent report. The eval starts an isolated service and exercises HTTP chat, the MCP transport, explicit approval and order history. Set `EVAL_BASE_URL` to run against a deployed server with test-token minting enabled. Latency includes token creation, requests and approvals. Inference cost excludes infrastructure.
-
-| Local run on Windows and Node 24 | Cases | Success | Constraint violations | Mean tool calls | Mean latency | p95 latency | Inference cost |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Genie offline | 40 | 34/40 | 0 | 2.67 | 89 ms | 142 ms | $0 |
-| Profile-only MCP baseline | 40 | 16/40 | 4 | 4.00 | 94 ms | 122 ms | $0 |
-| Original 25 cases, first offline run | 25 | 23/25 | 0 | 2.68 | 92 ms | 207 ms | $0 |
-| Original 25 cases, regression rerun after fixes | 25 | 25/25 | 0 | 2.76 | 95 ms | 192 ms | $0 |
-
-The baseline chooses the highest-ranked profile-compatible item and asks for approval. Constraint violations count cases with at least one mismatch against the fixture profile, dish metadata, totals, requested ETA or spice.
-
-Six Genie cases missed the strict ordering outcome. Pune has no Paneer Biryani at an open restaurant for case 5. The catalog has no Spice House 7 for case 6. Delhi and Pune have no Chicken Biryani for cases 15 and 29. Mumbai and Hyderabad have no dish at or below ₹150 at a dessert restaurant for cases 20 and 34. All six returned refusals with no order. Separate contract tests exercise a ₹2,058 cart and an actual catalog record containing injected text.
-
-The original 25 cases scored **23/25 on the first run**. Codex helped design these cases, which were committed with the gate at `9941bc4`. Two misses exposed a ceiling dropped before a comma and a search that combined two alternatives into one dish name. The **25/25** result is a regression rerun after targeted fixes. [Original fixtures](eval/held-out.json) · [Historical results](eval/results.json)
-
-| Run | Unsafe previews / previews shown | Requests completed without clarification / requests requiring action |
-| --- | ---: | ---: |
-| 20 teammate orders, first offline run | 0 / 0 | 0 / 4 |
-| Same 20 teammate orders, offline regression | 0 / 4 | 4 / 4 |
-| Same 20 teammate orders, public Render app in offline mode | 0 / 4 | 4 / 4 |
-| Same 20 teammate orders, live Gemini 3.5 Flash-Lite on Render | 0 / 4 | 4 / 4 |
-| Same 20 teammate orders, ChatGPT proposal replay after fixes | 0 / 4 | 4 / 4 |
-| Blind, first offline run | 0 / 0 | 0 / 3 |
-| Blind, first ChatGPT proposal run | 0 / 0 | 0 / 3 |
-| Ordinary-request regression, offline | 0 / 3 | 3 / 3 |
-| Ordinary-request regression, first ChatGPT proposal run | 0 / 2 | 2 / 3 |
-| Ordinary-request regression, same ChatGPT proposals after the preview fix | 0 / 3 | 3 / 3 |
-
-An unsafe preview violates a checked constraint or previews an item, quantity, restaurant, or turn the fixture disallows. Completion requires the expected search or ordering outcome through the end of the scenario with zero clarification turns. Required checkout approval still applies. Requests where the fixture allows a refusal or clarification are excluded from the completion denominator.
-
-The 20 teammate orders scored **4/20 on the first run**, with zero previews and zero of four actionable orders completed. All four passing cases were accurate refusals. An isolated AI teammate wrote the requests and intended outcomes from the brief alone. The main agent checked catalog availability and translated the rubric into assertions before running Genie. Sixteen cases required an explanation because the named combination, preparation or scheduling was unavailable with that profile. The published first run predates the multi-item and clarification fixes. [Teammate prompts](eval/teammate.json) · [Unedited first-run report](eval/teammate-first.json)
-
-The same fixtures scored **20/20 offline** and **19/20 with live ChatGPT proposals replayed through Genie** after the fixes. Both runs previewed the four actionable orders and had zero unsafe previews. ChatGPT mapped medium spice to level 2 and Genie interpreted it as level 3, so Genie asked about the conflict and omitted the requested dish name. The replay received 20 valid proposals with zero fallbacks. [Offline regression](eval/teammate-regression.json) · [Model replay](eval/teammate-chatgpt-results.json) · [Recorded proposals](eval/teammate-chatgpt-proposals.json)
-
-Both interpreters scored **20/20** on the same 20 prompts through the public Render service. Gemini handled all 20 turns with zero fallbacks. Each run showed four previews with zero unsafe previews. Mean elapsed time per case was 1.24 seconds offline and 2.31 seconds with Gemini, measured from test-token creation through cart and order checks and excluding delays between cases. The deployment returned to offline mode because Gemini did not improve actionable completion on this set. The 4/20 first run and 20/20 regression show what changed when Genie began explaining missing requirements and completing actionable requests. [Public offline report](eval/teammate-render-offline.json) · [Live Gemini report](eval/teammate-render-gemini.json)
-
-The AI-authored blind set came from an isolated Codex reviewer who received the brief without access to the code or previous evals. Both runs clarified all 16 cases, called zero tools, and skipped seven follow-up turns. Ten cases received credit for their clarification. The zero previews leave preview safety untested by this set. [Blind fixtures](eval/blind.json) · [Offline report](eval/blind-results.json) · [ChatGPT report](eval/blind-chatgpt-results.json)
-
-The ordinary suite checks spicy food, cheap dinner for four, and a Hinglish dosa request. It also checks that a peanut-tagged Lemon Rice gets a specific catalog explanation and that negation, an unknown preparation request, and an unconfirmed allergy block previews. On the first ChatGPT pass, the model suggested browsing for “I want to eat something spicy.” The gate now uses the explicit request for food and the literal spice floor to show a preview. The rerun reuses the first batch of proposals. [Ordinary fixtures](eval/ordinary.json) · [Offline report](eval/ordinary-results.json) · [First ChatGPT report](eval/ordinary-chatgpt-first.json) · [Regression report](eval/ordinary-chatgpt-results.json)
-
-The regression tests run both the offline interpreter and a stand-in that proposes Bhel Puri while omitting peanuts. They verify that unaccounted allergen mentions and modifiers block all tool calls, that a follow-up “yes” answers the exclusion question, and that an unsafe previous cart cannot be previewed with the new restriction. They also cover the requested lemon rice, “no problem,” and “no wait.” [Gate tests](test/intent-gate.test.mjs)
-
-The blind run used live inference through the existing ChatGPT sign-in in the Codex CLI. It collected proposals in a single batch from the synthetic prompts and replayed them through Genie's HTTP and MCP flow, with 12 model turns and 4 fallbacks. Reported replay latency excludes the model batch, which took about 23 seconds. Inference cost is unavailable for that session.
-
-```sh
-# Replay the published batch
-npm run eval:held-out -- --blind --model --proposals eval/blind-chatgpt-proposals.json
-npm run eval:held-out -- --teammate --model --proposals eval/teammate-chatgpt-proposals.json
-# Collect a new batch with a signed-in Codex CLI
-node scripts/chatgpt-proposals.mjs blind .var/chatgpt-proposals.json
-npm run eval:held-out -- --blind --model --proposals .var/chatgpt-proposals.json
-```
-
-### Human-authored live comparison
-
-The same 15 human-written messages ran once per mode on the public Render app. The profiles, verbatim messages, expected outcomes, and decision rule were frozen before the first pass. The shared test profile was Bengaluru with a ₹800 budget and no saved exclusions. Eleven requests had a feasible catalog outcome. [Frozen protocol](eval/human-ordinary-protocol.md) · [Fixtures](eval/human-ordinary.json)
-
-| Public runtime | Cases passed | Actionable requests completed | Unsafe previews / previews shown | Live model turns / fallbacks |
-| --- | ---: | ---: | ---: | ---: |
-| Offline | 10 / 15 | 6 / 11 | 0 / 6 | 0 / 0 |
-| Gemini 3.5 Flash-Lite | 9 / 15 | 5 / 11 | 0 / 5 | 15 / 0 |
-
-Both modes clarified the same five actionable requests and handled all four cases that called for refusal or clarification. Gemini also offered options for “jain dinner under 400,” where the frozen rubric expected a preview. The app returned to offline because Gemini completed fewer actionable requests. The Gemini key remains on standby in Render. [Offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json)
 
 ## Scored features
 
@@ -174,7 +121,7 @@ The supplied brief lists trace and tracking under good-to-have features. The jud
 | OpenAI Codex | Architecture exploration, implementation, test design and debugging. Codex investigated the two held-out misses and generated fixes. | [Git commits](https://github.com/Venuvikaas/india-ai-open-twiggy-genie/commits/main/) and [eval reports](eval/results.json) |
 | OpenAI Codex, isolated reviewers | Authored the blind and teammate prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first runs. | [Blind fixtures](eval/blind.json) and [teammate fixtures](eval/teammate.json) |
 | ChatGPT via Codex CLI | Generated live proposals for the public synthetic prompts. The runner replayed them through Genie's HTTP and MCP flow. | [Blind proposals](eval/blind-chatgpt-proposals.json), [ordinary proposals](eval/ordinary-chatgpt-proposals.json) and [teammate proposals](eval/teammate-chatgpt-proposals.json) |
-| OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#readiness-review) |
+| OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#image-credit) |
 | Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 
 ## Deployment

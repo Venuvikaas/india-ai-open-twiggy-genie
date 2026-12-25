@@ -256,7 +256,11 @@ export function genie(store, endpoint, { model, now }) {
     }
 
     try {
-      return await run();
+      const reply = await run();
+      if (plan.ignoredWording?.length && ['preview', 'options'].includes(reply.kind)) {
+        reply.text = 'I didn’t use ' + plan.ignoredWording.map(phrase => '“' + phrase + '”').join(', ') + '.\n' + reply.text;
+      }
+      return reply;
     } catch (error) {
       if (!(error instanceof Problem)) throw error;
       if (error.code === 'BUDGET_EXCEEDED' && error.details?.total > 2000) {

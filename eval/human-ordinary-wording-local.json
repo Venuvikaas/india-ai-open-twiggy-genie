@@ -1,0 +1,363 @@
+{
+  "summary": {
+    "suite": "human-ordinary",
+    "mode": "offline",
+    "target": null,
+    "runtimeInterpreter": "offline",
+    "fixtureDigest": "39a591fb3c76727fa9502261c253a6187839c3856122f35bd0e570011a3eb499",
+    "paceMs": 0,
+    "cases": 15,
+    "successes": 13,
+    "previewCount": 8,
+    "unsafePreviews": 0,
+    "actionableCases": 11,
+    "completedWithoutClarification": 9,
+    "constraintViolations": 0,
+    "skippedTurns": 0,
+    "meanToolCalls": 1.87,
+    "meanLatencyMs": 44.07,
+    "p95LatencyMs": 138,
+    "modelTurns": 0,
+    "fallbackTurns": 0,
+    "estimatedCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": "human-01",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 138,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-02",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 32,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-03",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 43,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-04",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 45,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-05",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 24,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-06",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 28,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-07",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 21,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-08",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": false,
+      "actionable": true,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [
+        "Turn 1: expected preview, got clarification",
+        "Turn 1: wrong quantity",
+        "Turn 1: wrong dish"
+      ],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-09",
+      "outcomes": [
+        "options"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 25,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-10",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 50,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-11",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 38,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-12",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 39,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-13",
+      "outcomes": [
+        "refusal"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 1,
+      "elapsedMs": 39,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-14",
+      "outcomes": [
+        "clarification"
+      ],
+      "success": true,
+      "actionable": false,
+      "completedWithoutClarification": false,
+      "previewCount": 0,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 0,
+      "elapsedMs": 33,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    },
+    {
+      "id": "human-15",
+      "outcomes": [
+        "preview"
+      ],
+      "success": true,
+      "actionable": true,
+      "completedWithoutClarification": true,
+      "previewCount": 1,
+      "unsafePreviews": 0,
+      "failures": [],
+      "violations": [],
+      "skippedTurns": 0,
+      "calls": 3,
+      "elapsedMs": 73,
+      "inference": [
+        "offline"
+      ],
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "estimatedCostUSD": 0
+    }
+  ]
+}

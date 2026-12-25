@@ -175,6 +175,14 @@ test('unaccounted ingredients and modifiers block preview even when the interpre
         'hold the peanuts, bhel puri',
         'my son reacts badly to peanuts, bhel puri',
         'Bhel Puri, make it extra crispy',
+        'Bhel Puri, I get hives from some ingredients',
+        'Bhel Puri, peanutz are a problem',
+        'Bhel Puri, dont include the usual garnish',
+        'Bhel Puri, under a hundred',
+        'Idli Sambar, deliver in half an hour',
+        'Masala Dosa and idiyappam',
+        'Bhai teen masala dosa',
+        'Eleven vada pav',
       ]) {
         const { get, chat } = await session();
         const { reply, calls } = await chat(message);

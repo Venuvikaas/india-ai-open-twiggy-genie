@@ -170,6 +170,25 @@ test('Genie previews both requested dishes or explains the combined budget', asy
   assert.deepEqual(ordered.order.cart.items, preview.preview.cart.items);
 });
 
+test('harmless wording is disclosed before approving a grounded order', async () => {
+  const bearer = await token({ ...veg, allergens: [], budget: 800 });
+  for (const [message, dish, unused] of [
+    ['I am starving, order one pav bhaji', /^Pav Bhaji\b/, 'starving'],
+    ['bhai ek vada pav mangwa do', /^Vada Pav\b/, 'bhai mangwa do'],
+  ]) {
+    const result = await turn(bearer, message);
+    assert.equal(result.kind, 'preview', message);
+    assert.equal(result.preview.cart.items[0].quantity, 1);
+    assert.match(result.preview.cart.items[0].name, dish);
+    assert.ok(result.text.startsWith('I didn’t use “' + unused + '”.\n'));
+  }
+  const options = await turn(await token({ ...veg, allergens: [], budget: 800 }), 'what veg options do you have under 200?');
+  assert.equal(options.kind, 'options');
+  assert.ok(options.options.length);
+  assert.ok(options.options.every(dish => dish.veg_type === 'veg' && dish.price < 200));
+  assert.equal((await api('/api/orders', { token: bearer })).body.orders.length, 0);
+});
+
 test('agreeing to immediate delivery creates a new preview and needs its own approval', async () => {
   const bearer = await token({ ...veg, budget: 1000 });
   assert.equal((await turn(bearer, 'One medu vada, please.')).kind, 'preview');
