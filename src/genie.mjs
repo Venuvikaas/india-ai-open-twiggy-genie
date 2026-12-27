@@ -26,9 +26,9 @@ function rememberedCart(orders, usual) {
   return [...baskets.values()].sort((a, b) => b.count - a.count)[0].cart;
 }
 
-export function genie(store, endpoint, { model, now, orders }) {
+export function genie(store, endpoint, { now, orders }) {
   const { db } = store;
-  return async ({ userId, token, profileAllergens }, message, emit) => {
+  return async ({ userId, token, profileAllergens }, message, emit, model) => {
     const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
     const state = row ? JSON.parse(row.state) : {};
     const retryNow = state.immediateRequest && (directCommand(message)?.action === 'confirm' ||

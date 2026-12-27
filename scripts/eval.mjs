@@ -36,7 +36,8 @@ async function fetchJson(path, token, body) {
 
 async function chat(token, message, stats) {
   const response = await fetch(url + '/api/chat', {
-    method: 'POST', headers: auth(token), body: JSON.stringify({ message }),
+    method: 'POST', headers: auth(token),
+    body: JSON.stringify({ message, ...(wantsModel && { interpreter: 'gemini' }) }),
     signal: AbortSignal.timeout(25_000),
   });
   if (!response.ok) throw new Error('Chat HTTP ' + response.status);

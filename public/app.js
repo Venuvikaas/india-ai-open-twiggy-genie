@@ -1,3 +1,5 @@
+import { setupVoice } from './voice.js';
+
 const byId = id => document.getElementById(id);
 const nodes = Object.fromEntries([
   'welcome', 'chat', 'messages', 'composer', 'message', 'send', 'cart', 'cart-panel',
@@ -8,6 +10,7 @@ const nodes = Object.fromEntries([
   'orders-dialog', 'orders-history', 'orders-status', 'close-orders', 'refresh-history', 'orders-sign-in', 'reorder-last',
   'approval-banner', 'review-approval', 'approval-list', 'assistant-access', 'assistant-url',
   'create-assistant-token', 'revoke-assistant-tokens', 'assistant-credential', 'assistant-token', 'assistant-status',
+  'interpreter-control', 'interpreter', 'interpreter-status', 'record-voice', 'read-replies', 'voice-status',
 ].map(id => [id, byId(id)]));
 const defaultProfile = { city: 'Bengaluru', diet: 'veg', allergens: ['peanut'], budget: 500, address: '' };
 const dietLabels = { veg: 'Vegetarian', jain: 'Jain', eggetarian: 'Eggetarian', nonveg: 'Non-vegetarian' };
@@ -25,6 +28,17 @@ let noticeTimer;
 let historyLoading = false;
 let historyError = '';
 let approvalInFlight = false;
+const voice = setupVoice({ record: nodes['record-voice'], read: nodes['read-replies'],
+  status: nodes['voice-status'], message: nodes.message,
+  async transcribe(audio, signal) {
+    if (!state.token) {
+      if (!state.evalEnabled) { setDialog('login'); throw new Error('Sign in to dictate a message.'); }
+      await demoSession();
+    }
+    const { transcript } = await json('/api/voice/transcribe', { method: 'POST', body: audio, signal });
+    return transcript;
+  },
+});
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -47,13 +61,14 @@ function showNotice(text) {
 
 async function request(path, { method = 'GET', body, signal } = {}) {
   const token = state.token;
+  const audio = body instanceof Blob;
   const response = await fetch(path, {
     method,
     headers: {
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(body && { 'Content-Type': audio ? body.type : 'application/json' }),
       ...(token && { Authorization: 'Bearer ' + token }),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: audio ? body : body ? JSON.stringify(body) : undefined,
     signal,
   });
   if (!response.ok) {
@@ -350,6 +365,8 @@ function showChat() {
   nodes.chat.hidden = false;
 }
 function resetChat() {
+  voice.clear();
+  nodes['interpreter-status'].hidden = true;
   nodes.messages.replaceChildren();
   nodes.welcome.hidden = false;
   nodes.chat.hidden = true;
@@ -389,6 +406,8 @@ async function send(raw) {
   const message = raw.trim();
   if (!message || state.running) return;
   if (!state.token && !state.evalEnabled) { setDialog('login'); return; }
+  voice.clear();
+  nodes['interpreter-status'].hidden = true;
   state.running = true;
   nodes.send.disabled = true;
   showChat();
@@ -400,9 +419,16 @@ async function send(raw) {
   let completed = false;
   try {
     if (!state.token) await demoSession();
-    const response = await request('/api/chat', { method: 'POST', body: { message } });
+    const interpreter = nodes['interpreter-control'].hidden ? undefined : nodes.interpreter.value;
+    const response = await request('/api/chat', { method: 'POST', body: { message, interpreter } });
     await readEvents(response, (kind, data) => {
       if (kind === 'tool') trace(data);
+      if (kind === 'interpretation' && ['model', 'fallback'].includes(data.mode)) {
+        nodes['interpreter-status'].textContent = data.mode === 'model'
+          ? 'Gemini interpreted this request · ' + (data.latency_ms / 1000).toFixed(1) + ' s'
+          : 'Gemini couldn’t interpret this request. Genie used Offline mode.';
+        nodes['interpreter-status'].hidden = false;
+      }
       if (kind === 'cart') renderCart(data.cart);
       if (kind === 'order') rememberOrder(data.order);
       if (kind === 'delta') {
@@ -416,6 +442,7 @@ async function send(raw) {
         answer.content.textContent = data.text;
         if (data.preview) showPreviewControls(data, answer.message);
         if (data.order) { rememberOrder(data.order); watchOrder(data.order); }
+        voice.speak(data.text);
         scrollChat();
       }
       if (kind === 'failure') { completed = true; addMessage('assistant', data.message); }
@@ -597,6 +624,9 @@ async function initialize() {
   try {
     const catalog = await json('/api/catalog');
     state.evalEnabled = catalog.eval_enabled;
+    nodes['interpreter-control'].hidden = !catalog.gemini;
+    nodes.interpreter.value = catalog.interpreter === 'offline' ? 'offline' : 'gemini';
+    voice.enableRecording(catalog.voice_transcription);
     if (state.token) {
       const [profile, cart] = await Promise.all([json('/api/profile'), json('/api/cart')]);
       state.profile = profile.profile;

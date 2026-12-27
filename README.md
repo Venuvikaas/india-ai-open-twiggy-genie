@@ -21,9 +21,11 @@ Genie interprets common order and edit phrases and uses MCP for every commerce a
 
 ## Interpreter
 
-Configure `GEMINI_API_KEY` in a local `.env` or the server environment to use Gemini 3.5 Flash-Lite for open-ended requests. The supplied examples and simple order commands also run offline. Gemini proposes structured intent, and the restriction gate combines it with literal limits and previous exclusions before Genie uses MCP. Checkout approval stays a separate web action. [Gemini structured output](https://aistudio.google.com/docs/structured-output)
+Choose **Mode → Gemini** in the public app for live interpretation. Offline is the default on Render. Configure `TWIGGY_STANDBY_GEMINI_API_KEY` for opt-in Gemini or `GEMINI_API_KEY` to make Gemini the default on another deployment. Gemini proposes structured intent, and the restriction gate combines it with literal limits and previous exclusions before Genie uses MCP. Checkout approval stays a separate web action. [Gemini structured output](https://aistudio.google.com/docs/structured-output)
 
 The adapter sends the current food request with common identifiers redacted and requests stateless processing. Saved addresses, account credentials, and restaurant descriptions stay in Twiggy. Review the provider’s data terms for the selected tier. [Gemini free and paid tier terms](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
+
+**Dictate with Gemini** records up to 12 seconds with microphone permission and sends the audio to Gemini for transcription. Review and edit the text before pressing **Send**. **Read replies aloud** uses speech synthesis from the browser. The transcription route returns text and performs no cart or order operations. [Gemini audio input](https://aistudio.google.com/docs/audio#inline-audio) · [Browser speech synthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis)
 
 ## MCP connection
 
@@ -76,6 +78,7 @@ For a high-total check, mint a token with a ₹3,000 budget and add six `D0001` 
 | `POST /api/orders/preview`, `POST /api/orders`, `GET /api/orders` | Preview, place or list orders. |
 | `GET /api/orders/:order_id`, `POST /api/orders/:order_id/cancel` | Track or cancel an order. |
 | `POST /api/chat`, `GET /api/orders/:order_id/events` | Stream chat and delivery updates as server-sent events. |
+| `POST /api/voice/transcribe` | Transcribe an authenticated audio clip into editable text. |
 | `GET /api/health` | Report process health and catalog counts. |
 | `GET /api/catalog` | Report supported cities, cuisines and the configured interpreter. |
 
@@ -98,7 +101,7 @@ The historical wording-disclosure run missed three allergy warnings reported lat
 
 ### Human-authored live comparison
 
-Gemini is available on standby in Render. The live human comparison before wording disclosure measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
+The earlier live human comparison measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
 
 ```sh
 npm test
@@ -118,6 +121,7 @@ Set `EVAL_BASE_URL` to the app's URL to run the supplied challenge suite against
 | G1 | Watch streamed replies and tool activity during a search and checkout. |
 | G2 | After placing an order, tap **Repeat last order** in **Orders** or say `my usual` in a new chat. Genie uses your recent order history and checks the current cart before asking for approval. |
 | G3 | Place a simulated order and watch the timeline update in chat. |
+| Bonus · Voice | Select **Dictate with Gemini**, speak a request, review the transcript, and send it. Turn on **Read replies aloud** to hear Genie’s replies. |
 | Bonus · Hinglish | Try `Veg kuch chahiye, bina mirch, ₹300 ke andar`, then approve with `haan`. |
 | Bonus · Time-of-day suggestions | Ask `What should I eat right now?`. Genie suggests dishes for the current meal period in India. |
 
@@ -131,7 +135,7 @@ The supplied brief lists trace, preference memory and tracking under good-to-hav
 | OpenAI Codex, isolated reviewers | Authored the blind and teammate prompts and expected behavior from the brief. The implementation agent wrote the executable checks and recorded the first runs. | [Blind fixtures](eval/blind.json) and [teammate fixtures](eval/teammate.json) |
 | ChatGPT via Codex CLI | Generated live proposals for the public synthetic prompts. The runner replayed them through Genie's HTTP and MCP flow. | [Blind proposals](eval/blind-chatgpt-proposals.json), [ordinary proposals](eval/ordinary-chatgpt-proposals.json) and [teammate proposals](eval/teammate-chatgpt-proposals.json) |
 | OpenAI ImageGen | Generated the editorial dosa photo on the chat home screen. | [Asset and original prompt](DEMO.md#image-credit) |
-| Gemini 3.5 Flash-Lite | Optional runtime interpretation of the current food request into bounded JSON. The service records mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
+| Gemini 3.5 Flash-Lite | Optional runtime interpretation into bounded JSON and voice transcription. The service records interpretation mode, latency, token counts and estimated cost in evaluation traces. | [Adapter](src/language-model.mjs) and [gate tests](test/intent-gate.test.mjs) |
 
 ## Deployment
 

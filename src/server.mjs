@@ -11,6 +11,8 @@ import { genie } from './genie.mjs';
 import { createGeminiInterpreter } from './language-model.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+const audioMime = new Map([['audio/webm', 'audio/webm'], ['audio/ogg', 'audio/ogg'],
+  ['audio/mp4', 'audio/m4a'], ['audio/wav', 'audio/wav']]);
 
 export function startServer({
   port = Number(process.env.PORT ?? 3000),
@@ -23,6 +25,7 @@ export function startServer({
   rateLimit = true,
   streamDelay = 12,
   intentModel = createGeminiInterpreter(),
+  selectableModel = intentModel ?? createGeminiInterpreter({ key: process.env.TWIGGY_STANDBY_GEMINI_API_KEY ?? '' }),
 } = {}) {
   if (!(confirmationMs >= 100 && statusStepMs >= 100)) throw new Error('Invalid confirmation or simulator timing.');
   const app = express();
@@ -35,7 +38,7 @@ export function startServer({
     .filter(Boolean).map(url => new URL(url.trim()).origin);
   const traffic = new Map();
   const busy = new Set();
-  const agent = genie(store, () => localUrl + '/mcp', { model: intentModel, now, orders: service.orders });
+  const agent = genie(store, () => localUrl + '/mcp', { now, orders: service.orders });
   let localUrl;
 
   app.use((request, response, next) => {
@@ -111,7 +114,8 @@ export function startServer({
   app.get('/api/health', (_request, response) => response.json({ status: 'ok', catalog: catalogSize }));
   app.get('/api/catalog', (_request, response) => response.json({
     cities: Object.keys(s.cities), cuisines: cuisineNames, eval_enabled: enableEval,
-    interpreter: intentModel?.name ?? 'offline',
+    interpreter: intentModel?.name ?? 'offline', gemini: selectableModel?.name ?? null,
+    voice_transcription: typeof selectableModel?.transcribe === 'function',
   }));
   app.get('/api/profile', auth, (request, response) =>
     response.json({ profile: users.profile(request.auth.userId), scope: request.auth.scope }));
@@ -195,17 +199,34 @@ export function startServer({
     response.status(204).end();
   });
 
+  app.post('/api/voice/transcribe', auth, express.raw({ type: 'audio/*', limit: '256kb', inflate: false }), async (request, response) => {
+    if (!selectableModel?.transcribe) throw new Problem('VOICE_UNAVAILABLE', 'Voice input is unavailable here. Type your message instead.', 503);
+    const mimeType = audioMime.get(request.get('content-type')?.split(';')[0]?.trim().toLowerCase());
+    if (!mimeType || !Buffer.isBuffer(request.body) || !request.body.length) {
+      throw new Problem('VOICE_INVALID_AUDIO', 'Record a short message in a supported audio format.', 415);
+    }
+    throttle('gemini:' + request.ip, 30);
+    let transcript;
+    try { transcript = await selectableModel.transcribe(request.body, mimeType); }
+    catch { throw new Problem('VOICE_TRANSCRIPTION_FAILED', 'I couldn’t transcribe that recording. Try again or type your message.', 502); }
+    if (!transcript) throw new Problem('VOICE_NO_SPEECH', 'I couldn’t hear any speech. Try again or type your message.');
+    response.json({ transcript });
+  });
+
   app.post('/api/chat', auth, async (request, response) => {
-    const { message } = s.chat.parse(request.body);
+    const { message, interpreter } = s.chat.parse(request.body);
+    const model = interpreter === 'gemini' ? selectableModel : interpreter === 'offline' ? null : intentModel;
+    if (interpreter === 'gemini' && !model) throw new Problem('MODEL_UNAVAILABLE', 'Gemini is unavailable here. Select Offline to continue.', 503);
     const userId = request.auth.userId;
     if (busy.has(userId)) throw new Problem('TURN_IN_PROGRESS', 'Wait for the current chat turn to finish.', 409);
     throttle('chat:' + userId, 25);
+    if (model) throttle('gemini:' + request.ip, 30);
     busy.add(userId);
     const emit = stream(response);
     let genieToken;
     try {
       genieToken = users.genieSession(userId).token;
-      const result = await agent({ userId, token: genieToken, profileAllergens: users.profile(userId).allergens }, message, emit);
+      const result = await agent({ userId, token: genieToken, profileAllergens: users.profile(userId).allergens }, message, emit, model);
       const pieces = result.text.match(/(?:\S+\s*){1,5}/g) ?? [];
       for (const piece of pieces) {
         if (response.destroyed) break;

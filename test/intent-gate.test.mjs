@@ -74,6 +74,11 @@ test('Gemini request is bounded, stateless, and validates provider output', asyn
       assert.equal(payload.store, false);
       assert.equal(payload.response_format.mime_type, 'application/json');
       assert.equal(payload.tools, undefined);
+      if (Array.isArray(payload.input)) {
+        assert.deepEqual(payload.input, [{ type: 'audio', mime_type: 'audio/wav', data: 'c2FtcGxl' }]);
+        assert.ok(!payload.response_format.schema.$schema);
+        return renderResponse({ transcript: 'bhel puri, pnuts kill me' });
+      }
       assert.ok(!payload.input.includes('fixture@example.com'));
       const forbidden = payload.input.includes('malformed');
       return renderResponse(forbidden ? { action: 'confirm' } : { action: 'search', dish_query: 'dosa' });
@@ -83,6 +88,60 @@ test('Gemini request is bounded, stateless, and validates provider output', asyn
   assert.equal(result.proposal.dish_query, 'dosa');
   assert.deepEqual(result.telemetry, { input_tokens: 125, output_tokens: 40, estimated_cost_usd: 0 });
   assert.equal((await model.interpret('malformed')).proposal, null);
+  assert.equal(await model.transcribe(Buffer.from('sample'), 'audio/wav'), 'bhel puri, pnuts kill me');
+});
+
+test('voice returns an editable transcript and opt-in Gemini still passes the allergy gate', async () => {
+  let interpretations = 0;
+  let transcriptions = 0;
+  const server = await startServer({ port: 0, database: ':memory:', enableEval: true, rateLimit: false,
+    streamDelay: 0, intentModel: null, selectableModel: {
+      name: 'voice-test-model',
+      async interpret() {
+        interpretations++;
+        return { proposal: { action: 'search', dish_query: 'Bhel Puri' }, telemetry: {} };
+      },
+      async transcribe(bytes, mime) {
+        transcriptions++;
+        assert.equal(bytes.toString(), 'sample');
+        assert.equal(mime, 'audio/wav');
+        return 'bhel puri, pnuts kill me';
+      },
+    },
+  });
+  try {
+    const catalog = await (await fetch(server.url + '/api/catalog')).json();
+    assert.equal(catalog.interpreter, 'offline');
+    assert.equal(catalog.gemini, 'voice-test-model');
+    assert.equal(catalog.voice_transcription, true);
+    const token = (await (await fetch(server.url + '/api/eval/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city: 'Bengaluru', diet: 'veg', budget: 500, allergens: [] }),
+    })).json()).token;
+    const auth = { Authorization: 'Bearer ' + token };
+    const upload = headers => fetch(server.url + '/api/voice/transcribe', {
+      method: 'POST', headers: { 'Content-Type': 'audio/wav', ...headers }, body: Buffer.from('sample'),
+    });
+    assert.equal((await upload({})).status, 401);
+    const voice = await upload(auth);
+    assert.equal(voice.status, 200);
+    const { transcript } = await voice.json();
+    assert.equal(transcript, 'bhel puri, pnuts kill me');
+    assert.equal(transcriptions, 1);
+    assert.equal(interpretations, 0);
+    const cart = async () => (await (await fetch(server.url + '/api/cart', { headers: auth })).json()).cart;
+    assert.deepEqual((await cart()).items, []);
+    const chat = await fetch(server.url + '/api/chat', {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: transcript, interpreter: 'gemini' }),
+    });
+    const stream = await chat.text();
+    assert.match(stream, /event: interpretation\ndata: \{"mode":"model"/);
+    assert.match(stream, /event: reply\ndata: \{"kind":"clarification"/);
+    assert.doesNotMatch(stream, /event: tool/);
+    assert.deepEqual((await cart()).items, []);
+    assert.equal(interpretations, 1);
+  } finally { await server.close(); }
 });
 
 test('model proposals cannot relax constraints or cause an order without a literal approval', async () => {

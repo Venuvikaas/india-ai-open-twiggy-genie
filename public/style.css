@@ -118,6 +118,12 @@ textarea::placeholder { color: var(--muted); }
 button:disabled { opacity: .55; cursor: wait; }
 .composer-note, .sandbox-note { color: var(--muted); margin-top: 12px; font-size: 12px; }
 .composer-note { display: flex; align-items: center; gap: 7px; }
+.composer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; }
+.composer-tools:not(:has(> :not([hidden]))) { display: none; }
+.composer-tools label, .composer-tools .quiet-button { margin-top: 5px; }
+.composer-tools select { background: var(--paper); color: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 6px; }
+.composer-tools [aria-pressed="true"] { background: var(--hover); outline: 1px solid var(--line); }
+.composer-status { color: var(--muted); font-size: 12px; margin-top: 5px; }
 .signal { display: inline-block; width: 7px; height: 7px; background: var(--signal); border-radius: 50%; }
 .side { display: grid; gap: 14px; }
 .panel { border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: 20px; }

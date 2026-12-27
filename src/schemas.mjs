@@ -120,7 +120,7 @@ export const decideApproval = place.extend({
 });
 export const orderId = z.object({ order_id: id });
 export const empty = z.object({});
-export const chat = z.object({ message: text });
+export const chat = z.object({ message: text, interpreter: z.enum(['offline', 'gemini']).optional() });
 
 export const dish = z.object({
   id, restaurant_id: id, name: z.string(), veg_type: z.enum(['veg', 'egg', 'nonveg']),

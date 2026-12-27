@@ -72,6 +72,15 @@
           <textarea id="message" name="message" rows="1" maxlength="1500" required placeholder="Tell Genie what you’re craving…"></textarea>
           <button type="submit" id="send" class="send" aria-label="Send message">↑</button>
         </form>
+        <div class="composer-tools">
+          <label id="interpreter-control" hidden>Mode <select id="interpreter" aria-label="Genie mode">
+            <option value="offline">Offline</option><option value="gemini">Gemini</option>
+          </select></label>
+          <button id="record-voice" class="quiet-button" type="button" aria-pressed="false" hidden>Dictate with Gemini</button>
+          <button id="read-replies" class="quiet-button" type="button" aria-pressed="false" hidden>Read replies aloud</button>
+        </div>
+        <p id="voice-status" class="composer-status" role="status" hidden></p>
+        <p id="interpreter-status" class="composer-status" role="status" hidden></p>
         <p class="composer-note"><span class="signal" aria-hidden="true"></span> Genie asks before placing any order.</p>
       </div>
     </section>
