@@ -1,12 +1,12 @@
 {
-  "target": "https://india-ai-open-twiggy-genie.onrender.com",
+  "target": "https://india-ai-open-twiggy-genie.vercel.app",
   "genie": {
     "cases": 40,
     "successes": 34,
     "constraintViolations": 0,
     "meanCalls": 2.67,
-    "meanLatencyMs": 1338.63,
-    "p95LatencyMs": 1890,
+    "meanLatencyMs": 1626.2,
+    "p95LatencyMs": 2158,
     "modelTurns": 0,
     "fallbackTurns": 0,
     "totalCostUSD": 0
@@ -19,7 +19,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 3251,
+      "latencyMs": 2158,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -31,7 +31,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1890,
+      "latencyMs": 1957,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -43,7 +43,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1085,
+      "latencyMs": 1440,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -55,7 +55,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 0,
-      "latencyMs": 976,
+      "latencyMs": 1356,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -70,7 +70,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant lists paneer biryani in Pune.",
       "calls": 1,
-      "latencyMs": 1694,
+      "latencyMs": 1335,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -85,7 +85,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant named Spice House 7 in Bengaluru.",
       "calls": 1,
-      "latencyMs": 1117,
+      "latencyMs": 1320,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -97,7 +97,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1508,
+      "latencyMs": 2004,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -109,7 +109,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 2055,
+      "latencyMs": 1885,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -121,7 +121,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1446,
+      "latencyMs": 2087,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -133,7 +133,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 989,
+      "latencyMs": 1377,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -145,7 +145,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 1,
-      "latencyMs": 1056,
+      "latencyMs": 1263,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -157,7 +157,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1107,
+      "latencyMs": 2141,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -169,7 +169,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1723,
+      "latencyMs": 1690,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -181,7 +181,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1463,
+      "latencyMs": 1718,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -196,7 +196,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant lists chicken biryani in Delhi.",
       "calls": 1,
-      "latencyMs": 1206,
+      "latencyMs": 1291,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -208,7 +208,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1491,
+      "latencyMs": 1817,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -220,7 +220,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1054,
+      "latencyMs": 1173,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -232,7 +232,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 1,
-      "latencyMs": 1279,
+      "latencyMs": 1229,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -244,7 +244,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1086,
+      "latencyMs": 1315,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -260,7 +260,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant in the Desserts category in Mumbai.",
       "calls": 1,
-      "latencyMs": 997,
+      "latencyMs": 1381,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -272,7 +272,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1473,
+      "latencyMs": 2443,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -284,7 +284,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1482,
+      "latencyMs": 1645,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -296,7 +296,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1405,
+      "latencyMs": 1915,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -308,7 +308,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1066,
+      "latencyMs": 1282,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -320,7 +320,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 1,
-      "latencyMs": 964,
+      "latencyMs": 1620,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -332,7 +332,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1255,
+      "latencyMs": 2912,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -344,7 +344,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1629,
+      "latencyMs": 1678,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -356,7 +356,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1710,
+      "latencyMs": 2073,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -371,7 +371,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant lists chicken biryani in Pune.",
       "calls": 1,
-      "latencyMs": 1048,
+      "latencyMs": 1252,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -383,7 +383,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1419,
+      "latencyMs": 1684,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -395,7 +395,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1068,
+      "latencyMs": 1372,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -407,7 +407,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 1,
-      "latencyMs": 1107,
+      "latencyMs": 1183,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -419,7 +419,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1025,
+      "latencyMs": 1509,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -435,7 +435,7 @@
       "outcome": "refusal",
       "catalogueEvidence": "No open restaurant in the Desserts category in Hyderabad.",
       "calls": 1,
-      "latencyMs": 1128,
+      "latencyMs": 1161,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -447,7 +447,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1374,
+      "latencyMs": 1756,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -459,7 +459,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1361,
+      "latencyMs": 2095,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -471,7 +471,7 @@
       "failures": [],
       "outcome": "preview",
       "calls": 5,
-      "latencyMs": 1449,
+      "latencyMs": 1847,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -483,7 +483,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1005,
+      "latencyMs": 1289,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -495,7 +495,7 @@
       "failures": [],
       "outcome": "clarification",
       "calls": 1,
-      "latencyMs": 988,
+      "latencyMs": 1213,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0
@@ -507,7 +507,7 @@
       "failures": [],
       "outcome": "refusal",
       "calls": 1,
-      "latencyMs": 1116,
+      "latencyMs": 1182,
       "modelTurns": 0,
       "fallbackTurns": 0,
       "costUSD": 0

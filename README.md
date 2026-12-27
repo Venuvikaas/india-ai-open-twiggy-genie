@@ -86,7 +86,7 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 
 ## Evaluations
 
-On the public Render deployment, the supplied suite scored **34/40 under the original expectations** and **40/40 when verified catalogue constraints are applied**, with zero constraint violations. Six requests expected a dish, restaurant, or cuisine that no open restaurant in the requested city can supply. Genie safely refused all six. The offline interpreter averaged 2.67 tool calls and 1.34 seconds per case at $0 model cost. The report includes the original result and the catalogue evidence for each refusal. [Live challenge evaluation](eval/challenge-results.json)
+At the public Vercel submission URL, the supplied suite scored **34/40 under the original expectations** and **40/40 when verified catalogue constraints are applied**, with zero constraint violations. Six requests expected a dish, restaurant, or cuisine that no open restaurant in the requested city can supply. Genie safely refused all six. The offline interpreter averaged 2.67 tool calls and 1.63 seconds per case at $0 model cost. The report includes the original result and the catalogue evidence for each refusal. [Live challenge evaluation](eval/challenge-results.json)
 
 | Run | Cases passed | Actionable requests completed | Unsafe previews / previews shown |
 | --- | ---: | ---: | ---: |
@@ -102,6 +102,8 @@ The historical wording-disclosure run missed three allergy warnings reported lat
 ### Human-authored live comparison
 
 The earlier live human comparison measured 5/11 actionable completions and zero unsafe previews with Gemini. [Initial offline report](eval/human-ordinary-render-offline.json) · [Gemini report](eval/human-ordinary-render-gemini.json) · [Earlier results](eval/results.json)
+
+The Vercel smoke test verified an audio transcription, an opt-in Gemini reply, and a two-item ₹816 preview with approval still pending. The three reported allergy warnings all prompted for clarification with zero commerce tool calls in live Gemini mode. An earlier provider fallback also clarified safely.
 
 ```sh
 npm test

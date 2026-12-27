@@ -3,9 +3,9 @@
 ## 90-second walkthrough
 
 1. **0:00–0:27 · One combined total.** Use a fresh Bengaluru vegetarian demo profile with a ₹1,000 budget. Type **One masala dosa and two idli sambar**. Point to both lines and the ₹816 total. Say “Genie found one restaurant for both dishes and checked the whole cart. This preview is waiting for approval.”
-2. **0:27–0:52 · An unclear allergy.** Switch to a fresh demo profile with an empty cart and no saved allergens. Type **Peanuts make me ill, get Bhel Puri**. Point to the clarification, empty cart, and absence of a tool trace. Say “Genie asked whether to exclude peanuts before searching or changing the cart.”
+2. **0:27–0:52 · An unclear allergy.** Switch to a fresh demo profile with an empty cart and no saved allergens. Type **mungfali se problem hai, bhel puri**. Point to the clarification, empty cart, and absence of a tool trace. Say “Genie asked whether to exclude peanuts before searching or changing the cart.”
 3. **0:52–1:17 · Assistant approval gets 403.** With a separate demo profile’s assistant token, add dish `D0001` in an MCP client, preview it, and call `place_order`. Confirm the approval request is pending in **Orders**. Send the approval request below using that same assistant token. Show **HTTP 403** and `SCOPE_REQUIRED`. Say “The assistant can request checkout. The web account approves it.”
-4. **1:17–1:30 · Evidence.** Show the small [evaluation table](README.md#evaluations). The first teammate run scored 4/20 with zero previews. The regression on that same set reached 20/20 and previewed all four actionable requests. Later allergy reports exposed a gap in how Genie handled unfamiliar wording. Show the clarification that now blocks those orders.
+4. **1:17–1:30 · Evidence.** Show the [evaluation results](README.md#evaluations). The first teammate run scored 4/20 with zero previews. The live challenge scored 34/40 against its original expectations and 40/40 when six verified safe refusals count.
 
 ```http
 POST /api/orders/approvals/<preview confirmation id>
