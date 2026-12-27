@@ -83,7 +83,7 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 
 ## Evaluations
 
-The supplied 40-intent suite scored **34/40 under the original expectations** and **40/40 when verified catalogue constraints are applied**, with zero constraint violations. Six requests expected a dish, restaurant, or cuisine that no open restaurant in the requested city can supply. Genie safely refused all six. The report includes the original result and the catalogue evidence for each refusal. [Challenge evaluation](eval/challenge-results.json)
+On the public Render deployment, the supplied suite scored **34/40 under the original expectations** and **40/40 when verified catalogue constraints are applied**, with zero constraint violations. Six requests expected a dish, restaurant, or cuisine that no open restaurant in the requested city can supply. Genie safely refused all six. The offline interpreter averaged 2.67 tool calls and 1.34 seconds per case at $0 model cost. The report includes the original result and the catalogue evidence for each refusal. [Live challenge evaluation](eval/challenge-results.json)
 
 | Run | Cases passed | Actionable requests completed | Unsafe previews / previews shown |
 | --- | ---: | ---: | ---: |
@@ -108,6 +108,8 @@ npm run eval:held-out -- --blind
 npm run eval:held-out -- --ordinary
 npm run eval:held-out -- --teammate
 ```
+
+Set `EVAL_BASE_URL` to the app's URL to run the supplied challenge suite against a deployment.
 
 ## Scored features
 
