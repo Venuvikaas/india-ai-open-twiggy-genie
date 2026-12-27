@@ -5,7 +5,7 @@ const nodes = Object.fromEntries([
   'dialog-title', 'auth-tabs', 'credentials', 'profile-fields', 'account-error',
   'account-submit', 'demo-button', 'logout-button', 'notice', 'orders-button',
   'order-panel', 'order-list', 'refresh-orders', 'new-chat', 'close-dialog',
-  'orders-dialog', 'orders-history', 'orders-status', 'close-orders', 'refresh-history', 'orders-sign-in',
+  'orders-dialog', 'orders-history', 'orders-status', 'close-orders', 'refresh-history', 'orders-sign-in', 'reorder-last',
   'approval-banner', 'review-approval', 'approval-list', 'assistant-access', 'assistant-url',
   'create-assistant-token', 'revoke-assistant-tokens', 'assistant-credential', 'assistant-token', 'assistant-status',
 ].map(id => [id, byId(id)]));
@@ -190,6 +190,7 @@ function renderOrders() {
   if (!nodes['orders-dialog'].open) return;
 
   nodes['orders-sign-in'].hidden = Boolean(state.token);
+  nodes['reorder-last'].hidden = !state.token || !orders.some(order => order.status !== 'CANCELLED');
   nodes['refresh-history'].hidden = !state.token;
   nodes['refresh-history'].disabled = historyLoading;
   const status = state.token ? historyError || (historyLoading ? 'Loading orders…' : '') : '';
@@ -577,6 +578,11 @@ nodes['orders-button'].addEventListener('click', openOrders);
 nodes['review-approval'].addEventListener('click', openOrders);
 nodes['close-orders'].addEventListener('click', () => nodes['orders-dialog'].close());
 nodes['refresh-history'].addEventListener('click', refreshOrderHistory);
+nodes['reorder-last'].addEventListener('click', () => {
+  if (state.running) return;
+  nodes['orders-dialog'].close();
+  void send('reorder my last order');
+});
 nodes['orders-sign-in'].addEventListener('click', () => setDialog('login'));
 nodes['refresh-orders'].addEventListener('click', () => refreshOrders().catch(error => showNotice(error.message)));
 nodes['new-chat'].addEventListener('click', async () => {

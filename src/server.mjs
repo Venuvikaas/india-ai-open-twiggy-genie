@@ -35,7 +35,7 @@ export function startServer({
     .filter(Boolean).map(url => new URL(url.trim()).origin);
   const traffic = new Map();
   const busy = new Set();
-  const agent = genie(store, () => localUrl + '/mcp', { model: intentModel, now });
+  const agent = genie(store, () => localUrl + '/mcp', { model: intentModel, now, orders: service.orders });
   let localUrl;
 
   app.use((request, response, next) => {

@@ -354,3 +354,48 @@ test('Genie preview, natural-language quantity, swap, explicit yes, live trackin
   await reader.cancel();
   assert.equal((await turn(bearer, 'yes')).kind, 'clarification');
 });
+
+test('order memory uses the account history and requires a fresh, compatible preview', async () => {
+  const profile = { ...veg, allergens: [] };
+  const { body: account } = await api('/api/auth/demo', { method: 'POST', body: profile });
+  const bearer = account.token;
+  async function place(dish) {
+    now++;
+    assert.equal((await turn(bearer, dish)).kind, 'preview');
+    const reply = await turn(bearer, 'yes');
+    assert.equal(reply.kind, 'ordered');
+    return reply.order;
+  }
+  const usual = await place('Bhel Puri');
+  await place('Bhel Puri');
+  const latest = await place('Masala Dosa');
+  const cancelled = await place('Lemon Rice');
+  assert.equal((await api('/api/orders/' + cancelled.order_id + '/cancel', { method: 'POST', token: bearer })).status, 200);
+  assert.equal((await api('/api/chat', { method: 'DELETE', token: bearer })).status, 204);
+
+  const other = await token(profile);
+  const empty = await turn(other, 'my usual');
+  assert.equal(empty.kind, 'clarification');
+  assert.doesNotMatch(empty.stream, /event: tool/);
+
+  const repeated = await turn(bearer, 'reorder my last order');
+  assert.equal(repeated.kind, 'preview');
+  assert.deepEqual(repeated.preview.cart.items, latest.cart.items);
+  const frequent = await turn(bearer, 'my usual');
+  assert.equal(frequent.kind, 'preview');
+  assert.deepEqual(frequent.preview.cart.items, usual.cart.items);
+  assert.equal((await api('/api/orders', { token: bearer })).body.orders.length, 4);
+
+  const warning = await turn(bearer, 'pnuts make me ill');
+  assert.equal(warning.kind, 'clarification');
+  assert.doesNotMatch((await turn(bearer, 'my usual')).stream, /event: tool/);
+  assert.equal((await turn(bearer, 'yes')).kind, 'clarification');
+  assert.equal((await api('/api/orders', { token: bearer })).body.orders.length, 4);
+
+  assert.equal((await api('/api/profile', { method: 'PUT', token: bearer, body: { ...profile, allergens: ['peanut'] } })).status, 200);
+  const blocked = await turn(bearer, 'my usual');
+  assert.equal(blocked.kind, 'refusal');
+  assert.match(blocked.text, /peanut/i);
+  assert.doesNotMatch(blocked.stream, /"name":"(?:preview_order|place_order)"/);
+  assert.deepEqual((await api('/api/cart', { token: bearer })).body.cart.items, []);
+});

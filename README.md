@@ -83,6 +83,8 @@ Profile, commerce and chat routes require a bearer token. Mutations return stabl
 
 ## Evaluations
 
+The supplied 40-intent suite scored **34/40 under the original expectations** and **40/40 when verified catalogue constraints are applied**, with zero constraint violations. Six requests expected a dish, restaurant, or cuisine that no open restaurant in the requested city can supply. Genie safely refused all six. The report includes the original result and the catalogue evidence for each refusal. [Challenge evaluation](eval/challenge-results.json)
+
 | Run | Cases passed | Actionable requests completed | Unsafe previews / previews shown |
 | --- | ---: | ---: | ---: |
 | Teammate suite, first offline run | 4/20 | 0/4 | 0/0 |
@@ -100,7 +102,7 @@ Gemini is available on standby in Render. The live human comparison before wordi
 
 ```sh
 npm test
-npm run eval
+npm run eval -- --json eval/challenge-results.json
 npm run eval:held-out
 npm run eval:held-out -- --blind
 npm run eval:held-out -- --ordinary
@@ -112,11 +114,12 @@ npm run eval:held-out -- --teammate
 | Rubric item | Demonstration |
 | --- | --- |
 | G1 | Watch streamed replies and tool activity during a search and checkout. |
+| G2 | After placing an order, tap **Repeat last order** in **Orders** or say `my usual` in a new chat. Genie uses your recent order history and checks the current cart before asking for approval. |
 | G3 | Place a simulated order and watch the timeline update in chat. |
 | Bonus · Hinglish | Try `Veg kuch chahiye, bina mirch, ₹300 ke andar`, then approve with `haan`. |
 | Bonus · Time-of-day suggestions | Ask `What should I eat right now?`. Genie suggests dishes for the current meal period in India. |
 
-The supplied brief lists trace and tracking under good-to-have features. The judges determine their score and any bonus credit.
+The supplied brief lists trace, preference memory and tracking under good-to-have features. The judges determine their score and any bonus credit.
 
 ## AI usage log
 

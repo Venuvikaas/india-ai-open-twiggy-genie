@@ -12,7 +12,21 @@ const textAdvice = 'I need a dish, cuisine, or preference to search the menu. Wh
 const clarification = text => ({ kind: 'clarification', text });
 const refusal = text => ({ kind: 'refusal', text });
 
-export function genie(store, endpoint, { model, now }) {
+function rememberedCart(orders, usual) {
+  const carts = orders.filter(order => order.status !== 'CANCELLED' && order.cart.items.length).map(order => order.cart);
+  if (!usual || !carts.length) return carts[0];
+  const baskets = new Map();
+  for (const cart of carts) {
+    const key = JSON.stringify(cart.items.map(({ id, quantity }) => [id, quantity]).sort());
+    const basket = baskets.get(key) ?? { cart, count: 0 };
+    basket.count++;
+    baskets.set(key, basket);
+  }
+  // Keys follow history order, so equally frequent baskets favor the latest order.
+  return [...baskets.values()].sort((a, b) => b.count - a.count)[0].cart;
+}
+
+export function genie(store, endpoint, { model, now, orders }) {
   const { db } = store;
   return async ({ userId, token, profileAllergens }, message, emit) => {
     const row = db.prepare('SELECT state FROM conversations WHERE user_id = ?').get(userId);
@@ -204,6 +218,20 @@ export function genie(store, endpoint, { model, now }) {
       return updated.cart.items.length ? makePreview() : { kind: 'info', text: 'Your cart is empty.' };
     }
 
+    async function reorder() {
+      state.pending = null;
+      state.options = null;
+      const past = rememberedCart(orders(userId).orders, plan.usual);
+      if (!past) return clarification('I couldn’t find an earlier order in your account. What would you like to order?');
+      if (past.items.length > 12) return refusal('That order has more than 12 different dishes. Which items would you like to repeat?');
+      const items = past.items.map(({ id, quantity }) => ({ dish_id: id, quantity }));
+      const constraints = tightenRestrictions(plan.constraints, { allergens: past.constraints?.allergens });
+      await tool('add_to_cart', { mode: 'replace', items, constraints });
+      const preview = await makePreview();
+      preview.text = 'From your order history. ' + preview.text;
+      return preview;
+    }
+
     async function run() {
       switch (plan.action) {
         case 'clarify':
@@ -231,6 +259,7 @@ export function genie(store, endpoint, { model, now }) {
           return { kind: 'info', text: cart.items.length ? summary(cart) + '.' : 'Your cart is empty.' };
         }
         case 'preview': return makePreview();
+        case 'reorder': return reorder();
         case 'quantity':
         case 'swap':
         case 'remove':

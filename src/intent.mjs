@@ -70,6 +70,8 @@ export function directCommand(message) {
   if (/^cancel(?: (?:my |the )?(?:last )?order)?$/.test(orderCommand)) return { action: 'cancel', order_id: uuid };
   if (/^(cart|show (?:me )?(?:my |the )?cart|view cart|what s in my cart)$/.test(plain)) return { action: 'cart' };
   if (/^(checkout|preview (?:my )?(?:cart|order)|order what s in my cart)$/.test(plain)) return { action: 'preview' };
+  if (/^(?:(?:reorder|repeat) (?:my )?last order|same as last time)(?: please)?$/.test(plain)) return { action: 'reorder' };
+  if (/^(?:(?:reorder|order|get me) )?(?:my|the) usual(?: please)?$/.test(plain)) return { action: 'reorder', usual: true };
   const editText = raw.replace(/^(?:yes|sure|okay),?\s+but\s+/, '');
   const edit = editText.match(quantityEdit);
   if (edit && normalize(editText.slice(edit[0].length)) === '') return { action: 'quantity', quantity: asQuantity(edit[1]) };

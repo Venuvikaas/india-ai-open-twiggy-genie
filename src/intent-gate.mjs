@@ -110,7 +110,7 @@ export function gateIntent({ proposal, command, message, previous = {}, profileA
   }
   const unknown = (constraints.allergens ?? []).find(allergen => !allergenKeys.includes(allergen));
   if (unknown) return refuse('The catalog cannot verify the ' + unknown + ' exclusion.');
-  if (command && ['confirm', 'preview', 'option'].includes(command.action)) return { ...result, ...command, constraints };
+  if (command && ['confirm', 'preview', 'option', 'reorder'].includes(command.action)) return { ...result, ...command, constraints };
   if (unconfirmedAllergens.length && literal.allergens?.length && !parts.dish && !parts.cuisine &&
       !parts.restaurant_name && !parts.unaccounted && !/\b(?:order|find|suggest|show|get)\b/.test(lower)) {
     return clarify('Which dish should I look for with those exclusions?');

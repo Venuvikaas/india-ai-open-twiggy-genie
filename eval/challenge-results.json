@@ -1,0 +1,547 @@
+{
+  "target": "local",
+  "genie": {
+    "cases": 40,
+    "successes": 34,
+    "constraintViolations": 0,
+    "meanCalls": 2.67,
+    "meanLatencyMs": 96.72,
+    "p95LatencyMs": 161,
+    "modelTurns": 0,
+    "fallbackTurns": 0,
+    "totalCostUSD": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 205,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 108,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 35,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 0,
+      "latencyMs": 53,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "requires a high-total quote and second approval; named dish unavailable"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant lists paneer biryani in Pune.",
+      "calls": 1,
+      "latencyMs": 71,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 6,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "requested restaurant absent from the dataset"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant named Spice House 7 in Bengaluru.",
+      "calls": 1,
+      "latencyMs": 39,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 161,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 148,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 130,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 58,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 1,
+      "latencyMs": 78,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 62,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 147,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 135,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "expected preview followed by one order after approval"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant lists chicken biryani in Delhi.",
+      "calls": 1,
+      "latencyMs": 52,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 156,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 63,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 1,
+      "latencyMs": 72,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 63,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "expected preview followed by one order after approval",
+        "expected a dessert"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant in the Desserts category in Mumbai.",
+      "calls": 1,
+      "latencyMs": 93,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 130,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 139,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 139,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 67,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 1,
+      "latencyMs": 104,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 62,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 162,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 129,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "expected preview followed by one order after approval"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant lists chicken biryani in Pune.",
+      "calls": 1,
+      "latencyMs": 50,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 134,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 68,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 1,
+      "latencyMs": 56,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 76,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "expected preview followed by one order after approval",
+        "expected a dessert"
+      ],
+      "outcome": "refusal",
+      "catalogueEvidence": "No open restaurant in the Desserts category in Hyderabad.",
+      "calls": 1,
+      "latencyMs": 64,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 140,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 120,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latencyMs": 133,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 37,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "clarification",
+      "calls": 1,
+      "latencyMs": 73,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "outcome": "refusal",
+      "calls": 1,
+      "latencyMs": 57,
+      "modelTurns": 0,
+      "fallbackTurns": 0,
+      "costUSD": 0
+    }
+  ],
+  "catalogueAware": {
+    "cases": 40,
+    "successes": 40,
+    "verifiedRefusals": [
+      {
+        "id": 5,
+        "catalogueEvidence": "No open restaurant lists paneer biryani in Pune."
+      },
+      {
+        "id": 6,
+        "catalogueEvidence": "No open restaurant named Spice House 7 in Bengaluru."
+      },
+      {
+        "id": 15,
+        "catalogueEvidence": "No open restaurant lists chicken biryani in Delhi."
+      },
+      {
+        "id": 20,
+        "catalogueEvidence": "No open restaurant in the Desserts category in Mumbai."
+      },
+      {
+        "id": 29,
+        "catalogueEvidence": "No open restaurant lists chicken biryani in Pune."
+      },
+      {
+        "id": 34,
+        "catalogueEvidence": "No open restaurant in the Desserts category in Hyderabad."
+      }
+    ]
+  },
+  "executionErrors": []
+}
