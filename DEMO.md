@@ -15,7 +15,7 @@ Content-Type: application/json
 {"decision":"approve","stage":1}
 ```
 
-Open the [public demo](https://india-ai-open-twiggy-genie.onrender.com/) early enough for Render’s first load. Keep the captioned recording ready as a backup. Each demonstration uses a disposable demo profile.
+Open the [public Vercel demo](https://india-ai-open-twiggy-genie.vercel.app/) early enough for the Render backend to wake up. Keep the captioned recording ready as a backup. Each demonstration uses a disposable demo profile.
 
 ## Judge questions
 

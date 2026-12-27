@@ -4,7 +4,7 @@ Every order requires explicit approval of the current cart. Genie asks about unc
 
 Genie matches food requests against Twiggy’s catalog and shows the cart, total and delivery estimate. Web chat and external MCP clients use the same checkout rules. Orders and delivery are simulated.
 
-[Live Genie demo](https://india-ai-open-twiggy-genie.onrender.com/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.onrender.com/mcp) · [90-second walkthrough](DEMO.md#90-second-walkthrough)
+[Live Genie demo](https://india-ai-open-twiggy-genie.vercel.app/) · [Public MCP endpoint](https://india-ai-open-twiggy-genie.vercel.app/mcp) · [90-second walkthrough](DEMO.md#90-second-walkthrough)
 
 ## Run locally
 
@@ -139,7 +139,7 @@ The supplied brief lists trace, preference memory and tracking under good-to-hav
 
 ## Deployment
 
-The public demo runs on Render Free. The first request after inactivity may take about a minute while the service starts. The HTTPS smoke test verified token minting, tool discovery, a chat preview, approval and MCP order tracking.
+Vercel serves the submission frontend and forwards `/api/*` and `/mcp` to the Render commerce service. The backend keeps accounts, carts, approvals, order history, and the simulator in the same database. The first API request after Render idles can wait for the service to start. The public Vercel smoke tests verified token minting, eight MCP tools, the allergy gate, a two-item checkout and order memory. [Vercel production site](https://india-ai-open-twiggy-genie.vercel.app/) · [Render backend](https://india-ai-open-twiggy-genie.onrender.com/) · [Vercel routing](vercel.json)
 
 Use one instance. The included Render Blueprint configures a free demo, checks `/api/health` and enables test-token minting. Free Render storage is ephemeral. For persistent accounts and orders, attach a writable volume and point `TWIGGY_DB` at the SQLite file on it. [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Render disks](https://render.com/docs/disks)
 

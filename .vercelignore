@@ -1,0 +1,9 @@
+.env*
+.git/
+.var/
+node_modules/
+eval/
+scripts/
+src/
+test/
+twiggy_genie_v1/
