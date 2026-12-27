@@ -7,9 +7,9 @@ export const cities = {
 };
 export const diets = ['veg', 'jain', 'eggetarian', 'nonveg'];
 const allergenAliases = {
-  peanut: /ground[\s_-]?nuts?|pea[\s_-]?nuts?|moongphali|mungphali|moongfali|मूंगफली/,
+  peanut: /ground[\s_-]?nuts?|pea[\s_-]?nuts?|pnuts?|m(?:oo|u)ng(?:ph|f)ali|मूंगफली/,
   tree_nut: /tree[\s_-]?nuts?|cashews?|kaju|almonds?|badam|walnuts?|pistachios?|hazelnuts?|pecans?|macadamias?|nuts?/,
-  dairy: /dairy|milk|lactose|cheese|paneer|butter|cream|ghee|yogurt|curd/,
+  dairy: /dairy|milk|doodh|dudh|दूध|lactose|cheese|paneer|butter|cream|ghee|yogurt|curd/,
   gluten: /gluten|wheat|maida|seitan/,
   soy: /soya?|tofu|edamame/,
   shellfish: /shellfish|prawns?|shrimps?|crabs?|lobsters?|oysters?|mussels?|scallops?/,

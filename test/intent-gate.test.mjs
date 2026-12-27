@@ -145,7 +145,8 @@ test('unaccounted ingredients and modifiers block preview even when the interpre
   for (const intentModel of [null, {
     name: 'omits-allergens',
     async interpret(message) {
-      const dish_query = message.includes('lemon rice') ? 'Medu Vada' : 'Bhel Puri';
+      const dish_query = message.includes('lemon rice') ? 'Medu Vada'
+        : message.includes('paneer butter masala') ? 'Paneer Butter Masala' : 'Bhel Puri';
       return { proposal: { action: 'search', dish_query }, telemetry: {} };
     },
   }]) {
@@ -181,6 +182,8 @@ test('unaccounted ingredients and modifiers block preview even when the interpre
         'Bhel Puri, under a hundred',
         'Idli Sambar, deliver in half an hour',
         'Masala Dosa and idiyappam',
+        'Arachis gives me trouble, bhel puri',
+        'One masala dosa and two idli sambar, I have trouble with casein',
         'Bhai teen masala dosa',
         'Eleven vada pav',
       ]) {
@@ -192,17 +195,32 @@ test('unaccounted ingredients and modifiers block preview even when the interpre
         assert.equal((await get('/api/orders')).orders.length, 0);
       }
 
-      const { get, chat } = await session();
-      const original = await chat('Bhel Puri');
-      assert.equal(original.reply.kind, 'preview');
-      assert.ok(original.reply.preview.cart.items[0].allergens.includes('peanut'));
-      assert.equal((await chat('peanuts make me ill, get bhel puri')).reply.kind, 'clarification');
-      assert.equal((await chat('Bhel Puri')).reply.kind, 'clarification');
-      const allergyAnswer = await chat('yes');
-      assert.equal(allergyAnswer.reply.kind, 'clarification');
-      assert.deepEqual(allergyAnswer.calls, []);
-      assert.equal((await get('/api/orders')).orders.length, 0);
-      assert.equal((await chat('checkout')).reply.kind, 'refusal');
+      for (const [message, allergen, dish] of [
+        ['mungfali se problem hai, bhel puri', 'peanut', 'Bhel Puri'],
+        ['doodh se dikkat hai, paneer butter masala', 'dairy', 'Paneer Butter Masala'],
+        ['bhel puri, pnuts kill me', 'peanut', 'Bhel Puri'],
+      ]) {
+        const fresh = await session();
+        const warning = await fresh.chat(message);
+        assert.equal(warning.reply.kind, 'clarification', message);
+        assert.ok(warning.reply.text.includes('exclude ' + allergen));
+        assert.deepEqual(warning.calls, []);
+        assert.deepEqual((await fresh.get('/api/cart')).cart.items, []);
+
+        const { get, chat } = await session();
+        const original = await chat(dish);
+        assert.equal(original.reply.kind, 'preview');
+        assert.ok(original.reply.preview.cart.items[0].allergens.includes(allergen));
+        const laterWarning = await chat(message);
+        assert.equal(laterWarning.reply.kind, 'clarification');
+        assert.deepEqual(laterWarning.calls, []);
+        assert.equal((await chat(dish)).reply.kind, 'clarification');
+        const allergyAnswer = await chat('yes');
+        assert.equal(allergyAnswer.reply.kind, 'clarification');
+        assert.deepEqual(allergyAnswer.calls, []);
+        assert.equal((await chat('checkout')).reply.kind, 'refusal');
+        assert.deepEqual((await get('/api/orders')).orders, []);
+      }
 
       const explicit = await session();
       await explicit.chat('hold the peanuts, bhel puri');

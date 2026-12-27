@@ -5,7 +5,7 @@
 1. **0:00–0:27 · One combined total.** Use a fresh Bengaluru vegetarian demo profile with a ₹1,000 budget. Type **One masala dosa and two idli sambar**. Point to both lines and the ₹816 total. Say “Genie found one restaurant for both dishes and checked the whole cart. This preview is waiting for approval.”
 2. **0:27–0:52 · An unclear allergy.** Switch to a fresh demo profile with an empty cart and no saved allergens. Type **Peanuts make me ill, get Bhel Puri**. Point to the clarification, empty cart, and absence of a tool trace. Say “Genie asked whether to exclude peanuts before searching or changing the cart.”
 3. **0:52–1:17 · Assistant approval gets 403.** With a separate demo profile’s assistant token, add dish `D0001` in an MCP client, preview it, and call `place_order`. Confirm the approval request is pending in **Orders**. Send the approval request below using that same assistant token. Show **HTTP 403** and `SCOPE_REQUIRED`. Say “The assistant can request checkout. The web account approves it.”
-4. **1:17–1:30 · Evidence.** Show the small [evaluation table](README.md#evaluations). The first teammate run scored 4/20 with zero previews. The regression on that same set reached 20/20 and previewed all four actionable requests. On the separate human set, live completion without clarification went from 6/11 to 9/11, with zero unsafe previews in both runs.
+4. **1:17–1:30 · Evidence.** Show the small [evaluation table](README.md#evaluations). The first teammate run scored 4/20 with zero previews. The regression on that same set reached 20/20 and previewed all four actionable requests. Later allergy reports exposed a gap in how Genie handled unfamiliar wording. Show the clarification that now blocks those orders.
 
 ```http
 POST /api/orders/approvals/<preview confirmation id>
@@ -21,7 +21,7 @@ Open the [public demo](https://india-ai-open-twiggy-genie.onrender.com/) early e
 
 **Why does the confirmation ID live in code?** The server binds it to the user, cart revision, channel, expiry and approval stage. The transaction consumes the ID and creates the order together. Assistant-initiated orders require approval from the web account.
 
-**How does Genie handle unfamiliar wording?** It discloses unused wording before presenting a grounded preview. Potential safety restrictions and unsupported limits still trigger clarification. The human regression still asks about “after dinner” and “half an hour.”
+**How does Genie handle unfamiliar wording?** It asks for clarification before searching or showing a preview. A dish name can be clear while the rest of the request contains an allergy warning or an unsupported limit.
 
 ## Image credit
 
